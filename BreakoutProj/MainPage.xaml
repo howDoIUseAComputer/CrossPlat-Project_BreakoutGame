@@ -3,15 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="BreakoutProj.MainPage">
 
-    <ScrollView>
-        <VerticalStackLayout
-            Padding="30,0"
-            Spacing="25">
-            <Label
-                Text="Hello, World!"
-                Style="{StaticResource Headline}"
-                SemanticProperties.HeadingLevel="Level1" />
-        </VerticalStackLayout>
-    </ScrollView>
+    <Grid ColumnDefinitions="*"
+          RowDefinitions="*">
+        <GraphicsView x:Name="GameWindow"></GraphicsView>
+    </Grid>
+    
 
 </ContentPage>
