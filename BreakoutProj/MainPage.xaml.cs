@@ -16,6 +16,7 @@ public partial class MainPage : ContentPage
     {
         InitializeComponent();
 
+        SetupScreenSpace();
         InitialiseTimer();
         LoadBestScore();
     }
@@ -29,7 +30,7 @@ public partial class MainPage : ContentPage
 
     private void TimerTick(object? sender, EventArgs e)
     {
-        
+        MoveBall();
         
         _timeLeft++;
     
@@ -38,6 +39,18 @@ public partial class MainPage : ContentPage
         if (_timeLeft <= 0)
         {
             EndGame();
+        }
+    }
+
+    private void SetupScreenSpace()
+    {
+        if (DeviceTypeFinder.FindDeviceFormat() == 0)
+        {
+            
+        }
+        else if (DeviceTypeFinder.FindDeviceFormat() == 1)
+        {
+            
         }
     }
 
@@ -108,7 +121,7 @@ public partial class MainPage : ContentPage
     //     }
     // }
 
-    private async Task MoveBall(string direction)
+    private async Task MoveBall()
     {
         _ballMoving = true;
     
@@ -116,7 +129,7 @@ public partial class MainPage : ContentPage
     
         if (!_gamePlaying)
         {
-            await BallImg.TranslateToAsync(0, 0, 300);
+            await BallImg.TranslateToAsync(0, -50, 300);
             BallImg.Scale = 1;
             BallImg.Rotation = 0;
             _ballMoving = false;    
@@ -124,6 +137,7 @@ public partial class MainPage : ContentPage
         }
         
         // TODO: Add collision detection
+        
     
         _ballMoving = false;
     }
