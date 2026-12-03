@@ -45,13 +45,24 @@
             <!-- Ball -->
             <Image x:Name="BallImg"
                Source="ball.png"
-               WidthRequest="55"
-               HeightRequest="55"
+               WidthRequest="45"
+               HeightRequest="45"
                Aspect="AspectFit"
-               VerticalOptions="End"
+               VerticalOptions="Center"
                HorizontalOptions="Center"
                Margin="0,0,0,50"
                ZIndex="2"/>
+            
+            <!-- Paddle -->
+            <Image x:Name="PaddleImg"
+                   Source="bat_hitter.png"
+                   WidthRequest="150"
+                   HeightRequest="55"
+                   Aspect="AspectFit"
+                   VerticalOptions="End"
+                   HorizontalOptions="Center"
+                   Margin="0,0,0,50"
+                   ZIndex="2"/>
 
             <!-- Feedback -->
             <Label x:Name="FeedbackLbl"
@@ -71,7 +82,7 @@
             Grid.Row="2"
             FontSize="16"
             Padding="20,10"
-            BackgroundColor="Green"
+            BackgroundColor="CornflowerBlue"
             TextColor="White"
             HorizontalOptions="Center"
             Clicked="StartBtn_Clicked"/>
