@@ -5,13 +5,12 @@ public partial class MainPage : ContentPage
     private bool _gamePlaying = false;
     private bool _ballMoving = false;
 
-    private int _score;
+    private int _points;
     private int _timeLeft;
     private int _bestScore;
 
     private IDispatcherTimer _gameTimer = null!;   // created in InitialiseTimer()
     private Random _random = new Random();
-    
 
     public MainPage()
     {
@@ -30,11 +29,16 @@ public partial class MainPage : ContentPage
 
     private void TimerTick(object? sender, EventArgs e)
     {
-        // TODO: Update the time remaining.
-
-        // TODO: Update the time label.
-
-        // TODO: End the game when the time reaches zero.
+        
+        
+        _timeLeft++;
+    
+        TimeLbl.Text = $"Time: {_timeLeft}";
+    
+        if (_timeLeft <= 0)
+        {
+            EndGame();
+        }
     }
 
     private async void StartBtn_Clicked(object sender, EventArgs e)
@@ -44,91 +48,138 @@ public partial class MainPage : ContentPage
 
     private async Task StartGame()
     {
-        // TODO: Reset the score and time.
+        _points = 0;
+        _timeLeft = 30;
 
-        // TODO: Update the labels.
+        ScoreLbl.Text = $"Points: {_points}";
+        TimeLbl.Text = $"Time: {_timeLeft}";
 
-        // TODO: Put the goalkeeper and the football back where they start
-        //       (position, scale and rotation) and set _goaliePosition to "centre".
+        // GoalKeeper.TranslationX = 0;
+        // GoalKeeper.TranslationY = 0;
+        // GoalKeeper.Scale = 1;
+        // GoalKeeper.Rotation = 0;
+        // _goaliePosition = "centre";
 
-        // TODO: Show the shooting buttons and hide the start button.
+        // FootballImg.TranslationX = 0;
+        // FootballImg.TranslationY = 0;
+        // FootballImg.Scale = 1;
+        // FootballImg.Rotation = 0;
 
-        // TODO: Set the game state to playing.
+        // ControlGrid.IsVisible = true;
+        StartBtn.IsVisible = false;
 
-        // TODO: Start the timer.
+        _gamePlaying = true;
+
+        InitialiseTimer();
+        _gameTimer.Start();
 
         // --- This part is already written for you (see Section 4) ---
 
-        await AnimateGoalKeeper();
+        // await AnimateGoalKeeper();
 
-        while (_ballMoving)
-        {
-            await Task.Delay(50);
-        }
+        // while (_ballMoving)
+        // {
+        //     await Task.Delay(50);
+        // }
 
         StartBtn.IsVisible = true;
     }
 
+    // private async void ShootButton_Clicked(object sender, EventArgs e)
+    // {
+    //     Button btn = (Button)sender;
+    //
+    //     if (!_gamePlaying || _ballMoving)
+    //         return;
+    //
+    //     switch (btn.Text)
+    //     {
+    //         case "Shoot Left":
+    //             await MoveBall("left");
+    //             break;
+    //
+    //         case "Shoot Centre":
+    //             await MoveBall("centre");
+    //             break;
+    //
+    //         case "Shoot Right":
+    //             await MoveBall("right");
+    //             break;
+    //     }
+    // }
+
     private async Task MoveBall(string direction)
     {
         _ballMoving = true;
-
-        // TEMPORARY TEST CODE - you will delete this in Section 8.
-        FeedbackLbl.Text = direction;
-        FeedbackLbl.IsVisible = true;
-        await Task.Delay(1000);
-        FeedbackLbl.IsVisible = false;
-
-        // TODO: Animate the football towards the selected direction.
-
-        // TODO: Check the game is still being played when the ball arrives.
-
-        // TODO: Compare the shot direction with the goalkeeper position.
-
-        // TODO: Call ScoreGoal() or SaveShot().
-
-        // TODO: Reset the football after the shot.
-
+    
+        // await BallImg.TranslateToAsync(GetOffsetX(direction), -350, 750);
+    
+        if (!_gamePlaying)
+        {
+            await BallImg.TranslateToAsync(0, 0, 300);
+            BallImg.Scale = 1;
+            BallImg.Rotation = 0;
+            _ballMoving = false;    
+            return;
+        }
+        
+        // TODO: Add collision detection
+    
         _ballMoving = false;
     }
 
-    private double GetOffsetX(string direction)
-    {
-        // TODO: Return how far left or right a position is from the centre.
-        return 0;
-    }
+    // private async Task AnimateGoalKeeper()
+    // {
+    //     while (_gamePlaying)
+    //     {
+    //         int randPos = _random.Next(3);
+    //
+    //         _goaliePosition = "moving";
+    //
+    //         await GoalKeeper.TranslateToAsync(GetOffsetX(_directions[randPos]), 0, 400);
+    //
+    //         _goaliePosition = _directions[randPos];
+    //
+    //         // The goalkeeper stays where it is for a moment.
+    //         // (This also stops the loop from spinning too quickly.)
+    //         await Task.Delay(500);
+    //     }
+    // }
 
-    private async Task ScorePoint()
-    {
-        // TODO: Increase the score and update the label.
+    // private async Task ScoreGoal()
+    // {
+    //     // TODO: Increase the score and update the label.
+    //
+    //     // FeedbackLbl.Text = "GOAL!";
+    //     FeedbackLbl.IsVisible = true;
+    //
+    //     await Task.Delay(500);
+    //
+    //     FeedbackLbl.IsVisible = false;
+    // }
 
-        FeedbackLbl.Text = "GOAL!";
-        FeedbackLbl.IsVisible = true;
-
-        await Task.Delay(500);
-
-        FeedbackLbl.IsVisible = false;
-    }
-
-    private async Task SaveShot()
-    {
-        FeedbackLbl.Text = "SAVED!";
-        FeedbackLbl.IsVisible = true;
-
-        await Task.Delay(500);
-
-        FeedbackLbl.IsVisible = false;
-    }
+    // private async Task SaveShot()
+    // {
+    //     FeedbackLbl.Text = "SAVED!";
+    //     FeedbackLbl.IsVisible = true;
+    //
+    //     await Task.Delay(500);
+    //
+    //     FeedbackLbl.IsVisible = false;
+    // }
 
     private void EndGame()
     {
-        // TODO: Stop the game and timer.
+        _gamePlaying = false;
+        _gameTimer.Stop();
 
-        // TODO: Hide the shooting buttons.
+        // ControlGrid.IsVisible = false;
 
-        // TODO: Update the best score if necessary.
+        if(_points > _bestScore)
+            _bestScore = _points;
 
         // TODO: Display the final score.
+
     }
 
     private void LoadBestScore()
