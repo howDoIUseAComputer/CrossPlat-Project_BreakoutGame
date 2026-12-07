@@ -4,11 +4,11 @@ namespace BreakoutProj;
 // PC or Mobile device
 public class DeviceTypeFinder : IDeviceInfo
 {
-    public string Model { get; }
-    public string Manufacturer { get; }
-    public string Name { get; }
-    public string VersionString { get; }
-    public Version Version { get; }
+    public string Model { get; } = null!;
+    public string Manufacturer { get; } = null!;
+    public string Name { get; } = null!;
+    public string VersionString { get; } = null!;
+    public Version Version { get; } = null!;
     public DevicePlatform Platform { get; }
     public DeviceIdiom Idiom { get; }
     public DeviceType DeviceType { get; }

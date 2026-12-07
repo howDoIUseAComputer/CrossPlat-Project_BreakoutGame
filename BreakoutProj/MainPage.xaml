@@ -1,121 +1,56 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="BreakoutProj.MainPage">
-       
-    <Grid x:Name="MainGrid"
-          RowDefinitions="43,577,Auto"
-          BackgroundColor="Navy">
+             x:Class="BreakoutProj.MainPage"
+             Title=""
+             BackgroundColor="CornflowerBlue">
 
-        <!-- Score Display Area -->
-        <Grid Grid.Row="0"
-          ColumnDefinitions="*,*,*"
-          Margin="0,10"
-          Padding="10,0">
+    <VerticalStackLayout x:Name="TheLayout"
+                        Padding="10"
+                         Spacing="10"
+                         HorizontalOptions="Center">
 
-            <Label x:Name="BestScoreLbl"
-               Text="Best: 0"
-               Grid.Column="0"
-               FontSize="16"
-               FontAttributes="Bold"
-               HorizontalOptions="Start"
-               TextColor="White"/>
-
-            <Label x:Name="ScoreLbl"
+        <Label x:Name="ScoreLabel"
                Text="Score: 0"
-               Grid.Column="1"
-               FontSize="18"
-               FontAttributes="Bold"
-               HorizontalOptions="Center"
-               TextColor="Yellow"/>
+               FontSize="20"
+               HorizontalOptions="Center" />
 
-            <Label x:Name="TimeLbl"
-               Text="Time: 30"
-               Grid.Column="2"
-               FontSize="16"
-               FontAttributes="Bold"
-               HorizontalOptions="End"
-               TextColor="White"/>
-        </Grid>
+        <!-- The game area -->
+        <AbsoluteLayout x:Name="GameArea"
+                        BackgroundColor="Navy"
+                        WidthRequest="800"
+                        HeightRequest="450"
+                        IsClippedToBounds="True">
 
-        <!-- Game Area -->
-        <Grid Grid.Row="1"
-          x:Name="GameArea">
-
-            <!-- Ball -->
-            <Image x:Name="BallImg"
-               Source="ball.png"
-               WidthRequest="45"
-               HeightRequest="45"
-               Aspect="AspectFit"
-               VerticalOptions="Center"
-               HorizontalOptions="Center"
-               Margin="0,0,0,50"
-               ZIndex="2"/>
+            <AbsoluteLayout.GestureRecognizers>
+                <PointerGestureRecognizer PointerMoved="GameArea_Pointer" />
+                <TapGestureRecognizer Tapped="GameArea_Tapped" />
+            </AbsoluteLayout.GestureRecognizers>
             
-            <!-- Paddle -->
-            <Image x:Name="PaddleImg"
-                   Source="bat_hitter.png"
-                   WidthRequest="150"
-                   HeightRequest="55"
-                   Aspect="AspectFit"
-                   VerticalOptions="End"
-                   HorizontalOptions="Center"
-                   Margin="0,0,0,50"
-                   ZIndex="2"/>
+            <!-- Background -->
+            <Image x:Name="Background1"
+                   Aspect="AspectFill"
+                   InputTransparent="True"
+                   AbsoluteLayout.LayoutBounds="0,0,1,1"
+                   AbsoluteLayout.LayoutFlags="All" />
 
-            <!-- Feedback -->
-            <Label x:Name="FeedbackLbl"
-               Text=""
-               FontSize="48"
-               FontAttributes="Bold"
-               TextColor="Yellow"
-               HorizontalOptions="Center"
-               VerticalOptions="Center"
-               IsVisible="False"
-               ZIndex="3"/>
-        </Grid>
+            <!-- Instructions / game over message -->
+            <Label x:Name="MessageLabel"
+                   Text="Tap/Click to start"
+                   FontSize="20"
+                   TextColor="White"
+                   HorizontalTextAlignment="Center"
+                   VerticalTextAlignment="Center"
+                   BackgroundColor="#80000000"
+                   ZIndex="10"
+                   InputTransparent="True"
+                   AbsoluteLayout.LayoutBounds="20,100,310,100"
+                   AbsoluteLayout.LayoutFlags="None" />
 
-        <!-- Start Button -->
-        <Button x:Name="StartBtn"
-            Text="Start Game"
-            Grid.Row="2"
-            FontSize="16"
-            Padding="20,10"
-            BackgroundColor="CornflowerBlue"
-            TextColor="White"
-            HorizontalOptions="Center"
-            Clicked="StartBtn_Clicked"/>
+        </AbsoluteLayout>
 
-        <!-- Shooting Buttons -->
-        <!-- <Grid x:Name="ControlGrid" -->
-        <!--   Grid.Row="2" -->
-        <!--   ColumnDefinitions="*,*,*" -->
-        <!--   ColumnSpacing="10" -->
-        <!--   IsVisible="False"> -->
-        <!-- -->
-        <!--     <Button Text="Shoot Left" -->
-        <!--         Grid.Column="0" -->
-        <!--         FontSize="16" -->
-        <!--         BackgroundColor="Red" -->
-        <!--         TextColor="White" -->
-        <!--         Clicked="ShootButton_Clicked"/> -->
-        <!-- -->
-        <!--     <Button Text="Shoot Centre" -->
-        <!--         Grid.Column="1" -->
-        <!--         FontSize="16" -->
-        <!--         BackgroundColor="Red" -->
-        <!--         TextColor="White" -->
-        <!--         Clicked="ShootButton_Clicked"/> -->
-        <!-- -->
-        <!--     <Button Text="Shoot Right" -->
-        <!--         Grid.Column="2" -->
-        <!--         FontSize="16" -->
-        <!--         BackgroundColor="Red" -->
-        <!--         TextColor="White" -->
-        <!--         Clicked="ShootButton_Clicked"/> -->
-        <!-- </Grid> -->
-    </Grid>
-   
+    </VerticalStackLayout>
+
+
 </ContentPage>
 
