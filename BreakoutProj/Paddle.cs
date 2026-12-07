@@ -1,32 +1,28 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Windows.Input;
-
-namespace BreakoutProj
+﻿namespace BreakoutProj
 {
     public class Paddle
     {
         public double X { get; private set; }
         public double Y { get; private set; }
-        public double Width { get; private set; } = 150;
-        public double Height { get; private set; } = 55;
+        private double Width = 150;
+        private double Height = 55;
         public Image Visual { get; private set; }
 
-        private double startX;
+        private double _startX;
 
-        // Setup paddle (should not allow Y to change)
+        // Setup paddle (Reminder: Do not change Y)
         public Paddle(double x, double y)
         {
             X = x;
             Y = y;
-            startX = x;
+            _startX = x;
 
             Visual = new Image
             {
-                Source = "ball_hitter.png",
+                Source = "paddle.svg",
                 WidthRequest = Width,
                 HeightRequest = Height,
+                Aspect = Aspect.Fill,
                 ZIndex = 3,
                 InputTransparent = true
             };
@@ -44,9 +40,9 @@ namespace BreakoutProj
         }
 
         // Makes the paddle move, called when pointer moved
-        public void Slide()
+        public void Slide(double x)
         {
-
+            X = x;
         }
 
     }

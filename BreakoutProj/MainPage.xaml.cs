@@ -2,21 +2,22 @@
 
 public partial class MainPage : ContentPage
 {
-    private bool _gamePlaying = false;
-    private bool isGameOver = false;
+    private bool _gamePlaying;
+    private bool isGameOver;
 
     private int _points;
     private int _timeLeft;
     private int _bestScore;
+    private const int _pointerOffset = 100;
 
-    private IDispatcherTimer _gameTimer = null!;   // created in InitialiseTimer()
+    private IDispatcherTimer _gameTimer { get; }   // created in InitialiseTimer()
     private Paddle paddle;
 
     public MainPage()
     {
         InitializeComponent();
 
-        paddle = new Paddle(65, 250);
+        paddle = new Paddle(150, 600);
         GameArea.Children.Add(paddle.Visual);
         UpdatePaddleVisual();
 
@@ -33,13 +34,13 @@ public partial class MainPage : ContentPage
     {
         if (DeviceTypeFinder.FindDeviceFormat() == 0)
         {
-            TheLayout.WidthRequest = 800;
-            TheLayout.HeightRequest = 450;
+            GameArea.WidthRequest = 800;
+            GameArea.HeightRequest = 450;
         }
         else if (DeviceTypeFinder.FindDeviceFormat() == 1)
         {
-            TheLayout.WidthRequest = 450;
-            TheLayout.HeightRequest = 800;
+            GameArea.WidthRequest = 450;
+            GameArea.HeightRequest = 800;
         }
     }
 
@@ -55,9 +56,11 @@ public partial class MainPage : ContentPage
         
     }
 
-    public void GameArea_Pointer(object sender, PointerEventArgs e)
+    private void GameArea_Pointer(object sender, PointerEventArgs e)
     {
-        paddle.Slide();
+        Point? whereIsPoint = e.GetPosition(GameArea);
+        paddle.Slide(whereIsPoint.Value.X - _pointerOffset);
+        UpdatePaddleVisual();
     }
 
     private void StartGame()
