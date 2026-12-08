@@ -1,43 +1,27 @@
 ﻿namespace BreakoutProj
 {
-    public class Paddle
+    public class Paddle(double x, double y)
     {
-        public double X { get; private set; }
-        public double Y { get; private set; }
-        private double Width = 150;
-        private double Height = 55;
-        public Image Visual { get; private set; }
-
-        private double _startX;
-
-        // Setup paddle (Reminder: Do not change Y)
-        public Paddle(double x, double y)
+        private double X { get; set; } = x;
+        private double Y { get; } = y;
+        private static double Width => 150;
+        private static double Height => 55;
+        public Image Visual { get; private set; } = new()
         {
-            X = x;
-            Y = y;
-            _startX = x;
+            Source = "paddle.svg",
+            WidthRequest = Width,
+            HeightRequest = Height,
+            Aspect = Aspect.Fill,
+            ZIndex = 3,
+            InputTransparent = true
+        };
 
-            Visual = new Image
-            {
-                Source = "paddle.svg",
-                WidthRequest = Width,
-                HeightRequest = Height,
-                Aspect = Aspect.Fill,
-                ZIndex = 3,
-                InputTransparent = true
-            };
-        }
+        private double _startX = x;
 
         // The area the paddle can move to on the board.
-        public Rect Bounds
-        {
-            get { return new Rect(X, Y, Width, Height); }
-        }
+        public Rect Bounds => new (X, Y, Width, Height);
 
-        public Rect HitBox
-        {
-            get { return new Rect(X + 10, Y + 10, Width - 20, Height - 20); }
-        }
+        public Rect HitBox => new (X + 10, Y + 10, Width - 20, Height - 20);
 
         // Makes the paddle move, called when pointer moved
         public void Slide(double x)
