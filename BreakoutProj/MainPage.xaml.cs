@@ -12,6 +12,7 @@ public partial class MainPage : ContentPage
 
     private IDispatcherTimer _gameTimer { get; }   // created in InitialiseTimer()
     private Paddle paddle;
+    private Ball ball;
 
     public MainPage()
     {
@@ -20,6 +21,10 @@ public partial class MainPage : ContentPage
         paddle = new Paddle(150, 600);
         GameArea.Children.Add(paddle.Visual);
         UpdatePaddleVisual();
+
+        ball = new Ball(25, 25);
+        GameArea.Children.Add(ball.Visual);
+        UpdateBallVisual();
 
         SetupScreenSpace();
 
@@ -53,7 +58,9 @@ public partial class MainPage : ContentPage
 
     private void TimerTick(object? sender, EventArgs e)
     {
-        
+        ball.Slide();
+        // ball.Bounce();
+        UpdateBallVisual();
     }
 
     private void GameArea_Pointer(object sender, PointerEventArgs e)
@@ -77,8 +84,7 @@ public partial class MainPage : ContentPage
     {
         _gamePlaying = false;
         _gameTimer.Stop();
-
-        // ControlGrid.IsVisible = false;
+        
 
         if(_points > _bestScore)
             _bestScore = _points;
@@ -90,6 +96,11 @@ public partial class MainPage : ContentPage
     private void UpdatePaddleVisual()
     {
         AbsoluteLayout.SetLayoutBounds(paddle.Visual, paddle.Bounds);
+    }
+
+    private void UpdateBallVisual()
+    {
+        AbsoluteLayout.SetLayoutBounds(ball.Visual, ball.Bounds);
     }
 
     private void LoadBestScore()
