@@ -2,41 +2,24 @@
 
 public partial class MainPage : ContentPage
 {
-    private bool _gamePlaying;
-    private bool isGameOver;
+    private bool _gamePlaying, _isGameOver;
 
-    private int _points;
-    private int _timeLeft;
-    private int _bestScore;
-    private const int _pointerOffset = 100;
+    private int _points, _timeLeft, _bestScore;
+    private const int PointerOffset = 100;
+    
+    private IDispatcherTimer GameTimer { get; }   // created in MainPage()
+    private Paddle Paddle { get; }
+    private Ball Ball { get; }
 
-    private IDispatcherTimer _gameTimer { get; }   // created in InitialiseTimer()
-    private Paddle paddle;
-    private Ball ball;
+    // protected double ScreenSizeWidth { get; }
+    // protected double ScreenSizeHeight { get; }
+    
 
     public MainPage()
     {
         InitializeComponent();
 
-        paddle = new Paddle(150, 600);
-        GameArea.Children.Add(paddle.Visual);
-        UpdatePaddleVisual();
-
-        ball = new Ball(25, 25);
-        GameArea.Children.Add(ball.Visual);
-        UpdateBallVisual();
-
-        SetupScreenSpace();
-
-        _gameTimer = Dispatcher.CreateTimer();
-        _gameTimer.Interval = TimeSpan.FromMilliseconds(20);
-        _gameTimer.Tick += TimerTick;
-
-        LoadBestScore();
-    }
-
-    private void SetupScreenSpace()
-    {
+        // Check device format (Mobile or PC) and set screenspace accordingly
         if (DeviceTypeFinder.FindDeviceFormat() == 0)
         {
             GameArea.WidthRequest = 800;
@@ -47,6 +30,23 @@ public partial class MainPage : ContentPage
             GameArea.WidthRequest = 450;
             GameArea.HeightRequest = 800;
         }
+        
+        Paddle = new Paddle(150, 600);
+        GameArea.Children.Add(Paddle.Visual);
+        UpdatePaddleVisual();
+
+        Ball = new Ball(50,
+            50,
+            GameArea.WidthRequest,
+            GameArea.HeightRequest);
+        GameArea.Children.Add(Ball.BallVisual);
+        UpdateBallVisual();
+        
+        GameTimer = Dispatcher.CreateTimer();
+        GameTimer.Interval = TimeSpan.FromMilliseconds(20);
+        GameTimer.Tick += TimerTick;
+
+        // LoadBestScore();
     }
 
     private void GameArea_Tapped(object sender, TappedEventArgs e)
@@ -58,15 +58,23 @@ public partial class MainPage : ContentPage
 
     private void TimerTick(object? sender, EventArgs e)
     {
-        ball.Slide();
-        // ball.Bounce();
+        // Check if the ball has reached its bounds
+        Ball.Bounce();
+        // Move the ball
+        Ball.Slide();
+        // Update the ball
         UpdateBallVisual();
+
+        // DEBUG CODE
+        XandYPos.Text = $"X: {Ball.GetXPos()}, Y: {Ball.GetYPos()}";
+        XandYVelocity.Text = $"XV: {Ball.GetXVel()}, YV: {Ball.GetYVel()}";
     }
 
     private void GameArea_Pointer(object sender, PointerEventArgs e)
     {
-        Point? whereIsPoint = e.GetPosition(GameArea);
-        paddle.Slide(whereIsPoint.Value.X - _pointerOffset);
+        var whereIsPoint = e.GetPosition(GameArea);
+        if(whereIsPoint != null)
+            Paddle.Slide(whereIsPoint.Value.X - PointerOffset);
         UpdatePaddleVisual();
     }
 
@@ -74,16 +82,16 @@ public partial class MainPage : ContentPage
     {
         // Start the timer so the game begins.
         RestartGame();
-        _gameTimer?.Start();
+        GameTimer?.Start();
         MessageLabel.IsVisible = false;
         _gamePlaying = true;
-        isGameOver = false;
+        _isGameOver = false;
     }
 
     private void RestartGame()
     {
         _gamePlaying = false;
-        _gameTimer.Stop();
+        GameTimer.Stop();
         
 
         if(_points > _bestScore)
@@ -95,16 +103,16 @@ public partial class MainPage : ContentPage
 
     private void UpdatePaddleVisual()
     {
-        AbsoluteLayout.SetLayoutBounds(paddle.Visual, paddle.Bounds);
+        AbsoluteLayout.SetLayoutBounds(Paddle.Visual, Paddle.Bounds);
     }
 
     private void UpdateBallVisual()
     {
-        AbsoluteLayout.SetLayoutBounds(ball.Visual, ball.Bounds);
+        AbsoluteLayout.SetLayoutBounds(Ball.BallVisual, Ball.BallBounds);
     }
 
-    private void LoadBestScore()
-    {
-        // TODO: Load the saved best score using Preferences.
-    }
+    // private void LoadBestScore()
+    // {
+    //     // TODO: Load the saved best score using Preferences.
+    // }
 }

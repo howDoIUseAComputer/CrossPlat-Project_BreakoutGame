@@ -14,6 +14,16 @@
                Text="Score: 0"
                FontSize="20"
                HorizontalOptions="Center" />
+        
+        <!-- Temp Debug Code -->
+        <Label x:Name="XandYPos"
+               Text="X: 0, Y: 0"
+               FontSize="20"
+               HorizontalOptions="Start" />
+        <Label x:Name="XandYVelocity"
+               Text="XV: 0, YV: 0"
+               FontSize="20"
+               HorizontalOptions="End" />
 
         <!-- The game area -->
         <AbsoluteLayout x:Name="GameArea"
