@@ -20,11 +20,13 @@ public partial class MainPage : ContentPage
         {
             GameArea.WidthRequest = 800;
             GameArea.HeightRequest = 450;
+            // MessageLabel.Text = "You are playing on: PC";
         }
         else if (DeviceTypeFinder.FindDeviceFormat() == 1)
         {
-            GameArea.WidthRequest = 450;
-            GameArea.HeightRequest = 800;
+            GameArea.WidthRequest = 360;
+            GameArea.HeightRequest = 640;
+            // MessageLabel.Text = "You are playing on: Mobile";
         }
         
         // Make paddle
@@ -33,10 +35,11 @@ public partial class MainPage : ContentPage
         UpdatePaddleVisual();
 
         // Make ball
-        Ball = new Ball(50,
-            50,
+        Ball = new Ball(0,
+            0,
             GameArea.WidthRequest,
-            GameArea.HeightRequest);
+            GameArea.HeightRequest,
+            Paddle.GetPaddleHitBox());
         GameArea.Children.Add(Ball.BallVisual);
         UpdateBallVisual();
         
