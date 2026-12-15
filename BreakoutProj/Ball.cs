@@ -26,7 +26,7 @@ namespace BreakoutProj
         // public double _startY = y;
 
         // The area the ball can move to on the board.
-        public Rect BallBounds => new (BallX, BallY, gameAreaWidth, gameAreaHeight);
+        public Rect BallBounds => new (BallX, BallY, BallWidth, BallHeight);
 
         private Rect BallHitBox => new (BallX, BallY, BallWidth, BallHeight);
 
@@ -40,26 +40,26 @@ namespace BreakoutProj
         public void Bounce()
         {
             // Left -> Right
-            if (BallX <= -(gameAreaWidth/2-BallWidth/2))
+            if (BallX <= 0)
                 VelocityX = Math.Abs(VelocityX);
             // Right -> Left
-            if (BallX >= gameAreaWidth/2-BallWidth/2)
+            if (BallX >= gameAreaWidth-BallWidth)
                 VelocityX = -Math.Abs(VelocityX);
 
             // Up -> Down
-            if (BallY <= -(gameAreaHeight/2-BallHeight/2))
+            if (BallY <= 0)
                 VelocityY = Math.Abs(VelocityY);
             // Down -> Up (Reset Ball)
-            if (BallY >= gameAreaHeight/2-BallHeight/2)
-                BallY = -(gameAreaHeight / 2);
+            if (BallY >= gameAreaHeight)
+                BallY = 0;
             
             // Collision with Paddle (applies from here on, hence inverted if statement with return)
             if (BallHitBox.IntersectsWith(GetPaddleHitBox()))
             {
                 if (VelocityX > 0)
-                    VelocityX = -Math.Abs(VelocityX);
-                else
                     VelocityX = Math.Abs(VelocityX);
+                else
+                    VelocityX = -Math.Abs(VelocityX);
             
                 VelocityY = -Math.Abs(VelocityY);
             }
