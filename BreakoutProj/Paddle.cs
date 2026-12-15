@@ -4,8 +4,8 @@
     {
         private double X { get; set; } = x;
         private double Y { get; } = y;
-        private static double Width => 150;
-        private static double Height => 55;
+        private static double Width => 160;
+        private static double Height => 56;
         public Image Visual { get; private set; } = new()
         {
             Source = "paddle.svg",
@@ -21,12 +21,17 @@
         // The area the paddle can move to on the board.
         public Rect Bounds => new (X, Y, Width, Height);
 
-        public Rect HitBox => new (X + 10, Y + 10, Width - 20, Height - 20);
+        private Rect HitBox => new (X, Y, Width, Height);
 
         // Makes the paddle move, called when pointer moved
         public void Slide(double x)
         {
             X = x;
+        }
+
+        public Rect GetPaddleHitBox()
+        {
+            return HitBox;
         }
     }
 }
