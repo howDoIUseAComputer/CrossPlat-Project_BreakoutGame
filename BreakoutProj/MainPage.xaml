@@ -9,27 +9,31 @@
                         Padding="10"
                          Spacing="10"
                          HorizontalOptions="Center">
-
+        
         <Label x:Name="ScoreLabel"
                Text="Score: 0"
                FontSize="20"
                HorizontalOptions="Center" />
         
-        <!-- Temp Debug Code -->
-        <Label x:Name="XandYPos"
-               Text="X: 0, Y: 0"
-               FontSize="20"
-               HorizontalOptions="Start" />
-        <Label x:Name="XandYVelocity"
-               Text="XV: 0, YV: 0"
-               FontSize="20"
-               HorizontalOptions="End" />
+        <HorizontalStackLayout x:Name="DebugMisc"
+                               Spacing="10"
+                               HorizontalOptions="Center">
+            <!-- Temp Debug Code -->
+            <Label x:Name="XandYPos"
+                   Text="X: 0, Y: 0"
+                   FontSize="10"
+                   HorizontalOptions="Start" />
+            <Label x:Name="XandYVelocity"
+                   Text="XV: 0, YV: 0"
+                   FontSize="10"
+                   HorizontalOptions="End" />
+        </HorizontalStackLayout>
 
         <!-- The game area -->
         <AbsoluteLayout x:Name="GameArea"
                         BackgroundColor="Navy"
-                        WidthRequest="800"
-                        HeightRequest="450"
+                        WidthRequest="450"
+                        HeightRequest="800"
                         IsClippedToBounds="True">
 
             <AbsoluteLayout.GestureRecognizers>
