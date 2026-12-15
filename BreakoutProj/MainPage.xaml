@@ -58,9 +58,6 @@
                    AbsoluteLayout.LayoutFlags="None" />
 
         </AbsoluteLayout>
-
     </VerticalStackLayout>
-
-
 </ContentPage>
 

@@ -11,10 +11,6 @@ public partial class MainPage : ContentPage
     private Paddle Paddle { get; }
     private Ball Ball { get; }
 
-    // protected double ScreenSizeWidth { get; }
-    // protected double ScreenSizeHeight { get; }
-    
-
     public MainPage()
     {
         InitializeComponent();
@@ -31,10 +27,12 @@ public partial class MainPage : ContentPage
             GameArea.HeightRequest = 800;
         }
         
+        // Make paddle
         Paddle = new Paddle(150, 600);
         GameArea.Children.Add(Paddle.Visual);
         UpdatePaddleVisual();
 
+        // Make ball
         Ball = new Ball(50,
             50,
             GameArea.WidthRequest,
@@ -42,6 +40,7 @@ public partial class MainPage : ContentPage
         GameArea.Children.Add(Ball.BallVisual);
         UpdateBallVisual();
         
+        // Make timer
         GameTimer = Dispatcher.CreateTimer();
         GameTimer.Interval = TimeSpan.FromMilliseconds(20);
         GameTimer.Tick += TimerTick;
