@@ -5,13 +5,15 @@ public partial class MainPage : ContentPage
     private bool _gamePlaying, _isGameOver;
 
     private int _points, _timeLeft, _bestScore;
-    private const int PointerOffset = 100;
-    
-    private IDispatcherTimer GameTimer { get; }   // created in MainPage()
+    private int BlockAmount { get; }
+    private const int PointerOffset = 100, BlockXOffset = 36, BlockYOffset = 16;
+
+    private IDispatcherTimer GameTimer { get; } // created in MainPage()
     private Paddle Paddle { get; }
     private Ball Ball { get; }
+    private List<Block> Blocks { get; }
 
-    public MainPage()
+public MainPage()
     {
         InitializeComponent();
 
@@ -21,25 +23,57 @@ public partial class MainPage : ContentPage
             GameArea.WidthRequest = 800;
             GameArea.HeightRequest = 450;
             // MessageLabel.Text = "You are playing on: PC";
+
+            BlockAmount = 32;
         }
         else if (DeviceTypeFinder.FindDeviceFormat() == 1)
         {
             GameArea.WidthRequest = 360;
             GameArea.HeightRequest = 640;
             // MessageLabel.Text = "You are playing on: Mobile";
+            
+            BlockAmount = 12;
         }
         
+        // Make blocks
+        Blocks = new List<Block>();
+        for (int i = 0; i < 4; i++)
+        {
+            for (int j = 0; j < BlockAmount; j++)
+            {
+                switch (i)
+                {
+                    case 0:
+                        Blocks.Add(new Block(0 + j * BlockXOffset, 8 + i * BlockYOffset, "Block0.png"));
+                        break;
+                    case 1:
+                        Blocks.Add(new Block(0 + j * BlockXOffset, 8 + i * BlockYOffset, "Block1.png"));
+                        break;
+                    case 2:
+                        Blocks.Add(new Block(0 + j * BlockXOffset, 8 + i * BlockYOffset, "Block2.png"));
+                        break;
+                    case 3:
+                        Blocks.Add(new Block(0 + j * BlockXOffset, 8 + i * BlockYOffset, "Block3.png"));
+                        break;
+                }
+            }
+        }
+        foreach (var block in Blocks)
+            GameArea.Children.Add(block.Visual);
+        UpdateBlockVisual();
+        
         // Make paddle
-        Paddle = new Paddle(150, (GameArea.HeightRequest)-64);
+        Paddle = new Paddle(150, GameArea.HeightRequest-64);
         GameArea.Children.Add(Paddle.Visual);
         UpdatePaddleVisual();
 
         // Make ball
-        Ball = new Ball(0,
-            0,
+        Ball = new Ball(GameArea.WidthRequest/2,
+            GameArea.HeightRequest/2,
             GameArea.WidthRequest,
             GameArea.HeightRequest,
-            Paddle.GetPaddleHitBox);
+            Paddle.GetPaddleHitBox
+            );
         GameArea.Children.Add(Ball.BallVisual);
         UpdateBallVisual();
         
@@ -116,6 +150,14 @@ public partial class MainPage : ContentPage
     private void UpdateBallVisual()
     {
         AbsoluteLayout.SetLayoutBounds(Ball.BallVisual, Ball.BallBounds);
+    }
+
+    private void UpdateBlockVisual()
+    {
+        foreach (var block in Blocks)
+        {
+            AbsoluteLayout.SetLayoutBounds(block.Visual, block.Bounds);
+        }
     }
 
     // private void LoadBestScore()
