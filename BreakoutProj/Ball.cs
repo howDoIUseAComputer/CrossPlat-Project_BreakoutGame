@@ -9,7 +9,7 @@ namespace BreakoutProj
         private double BallX { get; set; } = ballX;
         private double BallY { get; set; } = ballY;
         private double VelocityX { get; set; } = 1;
-        private double VelocityY { get; set; } = 2;
+        private double VelocityY { get; set; } = 5;
         private static double BallWidth => 32;
         private static double BallHeight => 32;
         public Image BallVisual { get; private set; } = new()
@@ -53,16 +53,26 @@ namespace BreakoutProj
             if (BallY >= gameAreaHeight)
                 BallY = 0;
             
-            // Collision with Paddle (applies from here on, hence inverted if statement with return)
-            if (!BallHitBox.IntersectsWith(getPaddleHitBox())) return;
-            
+            // Collision with Paddle
+            if (BallHitBox.IntersectsWith(getPaddleHitBox()))
+            {
+                if (VelocityX > 0)
+                    VelocityX = Math.Abs(VelocityX);
+                else
+                    VelocityX = -Math.Abs(VelocityX);
+
+                VelocityY = -Math.Abs(VelocityY);
+            }
+        }
+
+        public void BounceNow()
+        {
             if (VelocityX > 0)
                 VelocityX = Math.Abs(VelocityX);
             else
                 VelocityX = -Math.Abs(VelocityX);
-        
+
             VelocityY = -Math.Abs(VelocityY);
-            
         }
 
         // Debug methods
