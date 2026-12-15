@@ -30,7 +30,7 @@ public partial class MainPage : ContentPage
         }
         
         // Make paddle
-        Paddle = new Paddle(150, 600);
+        Paddle = new Paddle(150, (GameArea.HeightRequest)-64);
         GameArea.Children.Add(Paddle.Visual);
         UpdatePaddleVisual();
 
@@ -62,6 +62,11 @@ public partial class MainPage : ContentPage
     {
         // Check if the ball has reached its bounds
         Ball.Bounce();
+        // Used for debugging, check collision between paddle and ball
+        ScoreLabel.Text = 
+            Ball.GetBallHitBox().IntersectsWith(Paddle.GetPaddleHitBox()) 
+            ? "Hitting!" : "Not hitting...";
+        
         // Move the ball
         Ball.Slide();
         // Update the ball
