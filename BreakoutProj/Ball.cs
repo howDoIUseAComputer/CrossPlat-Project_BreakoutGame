@@ -2,8 +2,8 @@ namespace BreakoutProj
 {
     public class Ball(double ballX,
         double ballY,
-        double ballBoundsWidth,
-        double ballBoundsHeight,
+        double gameAreaWidth,
+        double gameAreaHeight,
         Rect PaddleHitBox
         )
     {
@@ -27,7 +27,7 @@ namespace BreakoutProj
         // public double _startY = y;
 
         // The area the ball can move to on the board.
-        public Rect BallBounds => new (BallX, BallY, ballBoundsWidth, ballBoundsHeight);
+        public Rect BallBounds => new (BallX, BallY, gameAreaWidth, gameAreaHeight);
 
         private Rect BallHitBox => new (BallX, BallY, BallWidth, BallHeight);
 
@@ -41,28 +41,29 @@ namespace BreakoutProj
         public void Bounce()
         {
             // Left -> Right
-            if (BallX <= -(ballBoundsWidth/2-BallWidth/2))
+            if (BallX <= -(gameAreaWidth/2-BallWidth/2))
                 VelocityX = Math.Abs(VelocityX);
             // Right -> Left
-            if (BallX >= ballBoundsWidth/2-BallWidth/2)
+            if (BallX >= gameAreaWidth/2-BallWidth/2)
                 VelocityX = -Math.Abs(VelocityX);
 
             // Up -> Down
-            if (BallY <= -(ballBoundsHeight/2-BallHeight/2))
+            if (BallY <= -(gameAreaHeight/2-BallHeight/2))
                 VelocityY = Math.Abs(VelocityY);
-            // Down -> Up
-            if (BallY >= ballBoundsHeight/2-BallHeight/2)
-                BallY = -(ballBoundsHeight / 2);
+            // Down -> Up (Reset Ball)
+            if (BallY >= gameAreaHeight/2-BallHeight/2)
+                BallY = -(gameAreaHeight / 2);
             
             // Collision with Paddle (applies from here on, hence inverted if statement with return)
-            if (!BallHitBox.IntersectsWith(PaddleHitBox)) return;
+            if (BallHitBox.IntersectsWith(PaddleHitBox))
+            {
+                if (VelocityX > 0)
+                    VelocityX = -Math.Abs(VelocityX);
+                else
+                    VelocityX = Math.Abs(VelocityX);
             
-            if(VelocityX > 0)
-                VelocityX = -Math.Abs(VelocityX);
-            else
-                VelocityX = Math.Abs(VelocityX);
-            
-            VelocityY = -(Math.Abs(VelocityY));
+                VelocityY = -Math.Abs(VelocityY);
+            }
         }
 
         // Debug methods
@@ -84,6 +85,12 @@ namespace BreakoutProj
         public double GetYVel()
         {
             return VelocityY;
+        }
+
+        // Used for debugging purposes
+        public Rect GetBallHitBox()
+        {
+            return BallHitBox;
         }
     }
 }
