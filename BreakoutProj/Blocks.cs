@@ -4,7 +4,7 @@ public class Block(double x, double y, string blockColour)
 {
     private double X { get; } = x;
     private double Y { get; } = y;
-    private static double Width => 32;
+    private static double Width => 36;
     private static double Height => 16;
     public Image Visual { get; private set; } = new()
     {
@@ -20,8 +20,5 @@ public class Block(double x, double y, string blockColour)
     public Rect Bounds => new (X, Y, Width, Height);
     private Rect BlockHitBox => new (X, Y, Width, Height);
     
-    public Rect GetBlockHitBox()
-    {
-        return BlockHitBox;
-    }
+    
 }
