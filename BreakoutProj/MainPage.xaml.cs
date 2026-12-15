@@ -39,7 +39,7 @@ public partial class MainPage : ContentPage
             0,
             GameArea.WidthRequest,
             GameArea.HeightRequest,
-            Paddle.GetPaddleHitBox());
+            Paddle.GetPaddleHitBox);
         GameArea.Children.Add(Ball.BallVisual);
         UpdateBallVisual();
         
