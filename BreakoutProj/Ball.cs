@@ -54,15 +54,15 @@ namespace BreakoutProj
                 BallY = 0;
             
             // Collision with Paddle (applies from here on, hence inverted if statement with return)
-            if (BallHitBox.IntersectsWith(GetPaddleHitBox()))
-            {
-                if (VelocityX > 0)
-                    VelocityX = Math.Abs(VelocityX);
-                else
-                    VelocityX = -Math.Abs(VelocityX);
+            if (!BallHitBox.IntersectsWith(GetPaddleHitBox())) return;
             
-                VelocityY = -Math.Abs(VelocityY);
-            }
+            if (VelocityX > 0)
+                VelocityX = Math.Abs(VelocityX);
+            else
+                VelocityX = -Math.Abs(VelocityX);
+        
+            VelocityY = -Math.Abs(VelocityY);
+            
         }
 
         // Debug methods
