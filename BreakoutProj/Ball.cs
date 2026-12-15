@@ -4,8 +4,7 @@ namespace BreakoutProj
         double ballY,
         double gameAreaWidth,
         double gameAreaHeight,
-        Rect PaddleHitBox
-        )
+        Func<Rect> GetPaddleHitBox)
     {
         private double BallX { get; set; } = ballX;
         private double BallY { get; set; } = ballY;
@@ -55,7 +54,7 @@ namespace BreakoutProj
                 BallY = -(gameAreaHeight / 2);
             
             // Collision with Paddle (applies from here on, hence inverted if statement with return)
-            if (BallHitBox.IntersectsWith(PaddleHitBox))
+            if (BallHitBox.IntersectsWith(GetPaddleHitBox()))
             {
                 if (VelocityX > 0)
                     VelocityX = -Math.Abs(VelocityX);
