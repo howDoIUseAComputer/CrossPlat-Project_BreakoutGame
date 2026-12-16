@@ -10,8 +10,8 @@ namespace BreakoutProj
         private double BallY { get; set; } = ballY;
         private double VelocityX { get; set; } = 1;
         private double VelocityY { get; set; } = 5;
-        private static double BallWidth => 32;
-        private static double BallHeight => 32;
+        private static double BallWidth => 16;
+        private static double BallHeight => 16;
         public Image BallVisual { get; private set; } = new()
         {
             Source = "test_ball.png",
