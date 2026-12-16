@@ -12,6 +12,8 @@ public partial class MainPage : ContentPage
     private Paddle Paddle { get; }
     private Ball Ball { get; }
     private List<Block> Blocks { get; }
+    private List<Block> BlocksToRemove { get; }
+    private List<Block> BlocksToAdd { get; }
 
 public MainPage()
     {
@@ -35,33 +37,6 @@ public MainPage()
             BlockAmount = 12;
         }
         
-        // Make blocks
-        Blocks = new List<Block>();
-        for (int i = 0; i < 4; i++)
-        {
-            for (int j = 0; j < BlockAmount; j++)
-            {
-                switch (i)
-                {
-                    case 0:
-                        Blocks.Add(new Block(0 + j * BlockXOffset, 8 + i * BlockYOffset, "Block0.png"));
-                        break;
-                    case 1:
-                        Blocks.Add(new Block(0 + j * BlockXOffset, 8 + i * BlockYOffset, "Block1.png"));
-                        break;
-                    case 2:
-                        Blocks.Add(new Block(0 + j * BlockXOffset, 8 + i * BlockYOffset, "Block2.png"));
-                        break;
-                    case 3:
-                        Blocks.Add(new Block(0 + j * BlockXOffset, 8 + i * BlockYOffset, "Block3.png"));
-                        break;
-                }
-            }
-        }
-        foreach (var block in Blocks)
-            GameArea.Children.Add(block.Visual);
-        UpdateBlockVisual();
-        
         // Make paddle
         Paddle = new Paddle(150, GameArea.HeightRequest-64);
         GameArea.Children.Add(Paddle.Visual);
@@ -76,6 +51,47 @@ public MainPage()
             );
         GameArea.Children.Add(Ball.BallVisual);
         UpdateBallVisual();
+        
+        // Make blocks
+        Blocks = new List<Block>();
+        for (int i = 0; i < 4; i++)
+        {
+            for (int j = 0; j < BlockAmount; j++)
+            {
+                switch (i)
+                {
+                    case 0:
+                        Blocks.Add(new Block(0 + j * BlockXOffset,
+                            0 + i * BlockYOffset,
+                            "Block0.png",
+                            Ball.GetBallHitBox));
+                        break;
+                    case 1:
+                        Blocks.Add(new Block(0 + j * BlockXOffset,
+                            0 + i * BlockYOffset,
+                            "Block1.png",
+                            Ball.GetBallHitBox));
+                        break;
+                    case 2:
+                        Blocks.Add(new Block(0 + j * BlockXOffset,
+                            0 + i * BlockYOffset,
+                            "Block2.png",
+                            Ball.GetBallHitBox));
+                        break;
+                    case 3:
+                        Blocks.Add(new Block(0 + j * BlockXOffset,
+                            0 + i * BlockYOffset,
+                            "Block3.png",
+                            Ball.GetBallHitBox));
+                        break;
+                }
+            }
+        }
+        foreach (var block in Blocks)
+            GameArea.Children.Add(block.Visual);
+        UpdateBlockVisual();
+        BlocksToRemove = new List<Block>();
+        BlocksToAdd = new List<Block>();
         
         // Make timer
         GameTimer = Dispatcher.CreateTimer();
@@ -100,6 +116,23 @@ public MainPage()
         ScoreLabel.Text = 
             Ball.GetBallHitBox().IntersectsWith(Paddle.GetPaddleHitBox()) 
             ? "Hitting!" : "Not hitting...";
+        
+        // Check if the ball has collided with a block
+        foreach (var block in Blocks)
+        {
+            if (block.IsColliding())
+            {
+                Ball.BounceNow();
+                GameArea.Remove(block.Visual);
+                BlocksToRemove.Add(block);
+            }
+        }
+
+        foreach (var block in BlocksToRemove)
+        {
+            Blocks.Remove(block);
+            BlocksToAdd.Add(block);
+        }
         
         // Move the ball
         Ball.Slide();
