@@ -51,7 +51,7 @@ namespace BreakoutProj
                 VelocityY = Math.Abs(VelocityY);
             // Down -> Up (Reset Ball)
             if (BallY >= gameAreaHeight)
-                BallY = 0;
+                BallY = 64;
             
             // Collision with Paddle
             if (BallHitBox.IntersectsWith(getPaddleHitBox()))
@@ -72,7 +72,7 @@ namespace BreakoutProj
             else
                 VelocityX = -Math.Abs(VelocityX);
 
-            VelocityY = -Math.Abs(VelocityY);
+            VelocityY = Math.Abs(VelocityY);
         }
 
         // Debug methods
