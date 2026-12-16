@@ -62,25 +62,25 @@ public MainPage()
                 {
                     case 0:
                         Blocks.Add(new Block(0 + j * BlockXOffset,
-                            0 + i * BlockYOffset,
+                            8 + i * BlockYOffset,
                             "Block0.png",
                             Ball.GetBallHitBox));
                         break;
                     case 1:
                         Blocks.Add(new Block(0 + j * BlockXOffset,
-                            0 + i * BlockYOffset,
+                            8 + i * BlockYOffset,
                             "Block1.png",
                             Ball.GetBallHitBox));
                         break;
                     case 2:
                         Blocks.Add(new Block(0 + j * BlockXOffset,
-                            0 + i * BlockYOffset,
+                            8 + i * BlockYOffset,
                             "Block2.png",
                             Ball.GetBallHitBox));
                         break;
                     case 3:
                         Blocks.Add(new Block(0 + j * BlockXOffset,
-                            0 + i * BlockYOffset,
+                            8 + i * BlockYOffset,
                             "Block3.png",
                             Ball.GetBallHitBox));
                         break;
