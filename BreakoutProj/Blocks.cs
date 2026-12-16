@@ -1,6 +1,9 @@
 namespace BreakoutProj;
 
-public class Block(double x, double y, string blockColour)
+public class Block(double x,
+    double y,
+    string blockColour,
+    Func<Rect> getBallHitBox)
 {
     private double X { get; } = x;
     private double Y { get; } = y;
@@ -16,9 +19,14 @@ public class Block(double x, double y, string blockColour)
         InputTransparent = true
     };
     
-    // This doesn't move, so I'm not sure why this is required
+    // Bounds is needed for adding to AbsoluteLayout, even though this doesn't move
     public Rect Bounds => new (X, Y, Width, Height);
     private Rect BlockHitBox => new (X, Y, Width, Height);
+
+    public bool IsColliding()
+    {
+        return BlockHitBox.IntersectsWith(getBallHitBox());
+    }
     
     
 }
