@@ -113,9 +113,9 @@ public MainPage()
         // Check if the ball has reached its bounds
         Ball.Bounce();
         // Used for debugging, check collision between paddle and ball
-        ScoreLabel.Text = 
-            Ball.GetBallHitBox().IntersectsWith(Paddle.GetPaddleHitBox()) 
-            ? "Hitting!" : "Not hitting...";
+        // ScoreLabel.Text = 
+        //     Ball.GetBallHitBox().IntersectsWith(Paddle.GetPaddleHitBox()) 
+        //     ? "Hitting!" : "Not hitting...";
         
         // Check if the ball has collided with a block
         foreach (var block in Blocks)
@@ -125,6 +125,9 @@ public MainPage()
                 Ball.BounceNow();
                 GameArea.Remove(block.Visual);
                 BlocksToRemove.Add(block);
+
+                _points++;
+                ScoreLabel.Text = $"Score: {_points}";
             }
         }
 
