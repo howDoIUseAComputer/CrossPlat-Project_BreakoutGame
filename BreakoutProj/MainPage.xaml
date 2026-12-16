@@ -40,13 +40,6 @@
                 <PointerGestureRecognizer PointerMoved="GameArea_Pointer" />
                 <TapGestureRecognizer Tapped="GameArea_Tapped" />
             </AbsoluteLayout.GestureRecognizers>
-            
-            <!-- Background -->
-            <Image x:Name="Background1"
-                   Aspect="AspectFill"
-                   InputTransparent="True"
-                   AbsoluteLayout.LayoutBounds="0,0,1,1"
-                   AbsoluteLayout.LayoutFlags="All" />
 
             <!-- Instructions / game over message -->
             <Label x:Name="MessageLabel"
