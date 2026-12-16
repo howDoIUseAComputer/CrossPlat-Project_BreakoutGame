@@ -4,7 +4,7 @@ public partial class MainPage : ContentPage
 {
     private bool _gamePlaying, _isGameOver;
 
-    private int _points, _timeLeft, _bestScore;
+    private int _points, _timeSpent, _bestScore, _strikes = 0;
     private int BlockAmount { get; }
     private const int PointerOffset = 100, BlockXOffset = 36, BlockYOffset = 16;
 
@@ -47,13 +47,16 @@ public MainPage()
             GameArea.HeightRequest/2,
             GameArea.WidthRequest,
             GameArea.HeightRequest,
-            Paddle.GetPaddleHitBox
+            Paddle.GetPaddleHitBox,
+            BallMiss
             );
         GameArea.Children.Add(Ball.BallVisual);
         UpdateBallVisual();
         
         // Make blocks
         Blocks = new List<Block>();
+        BlocksToRemove = new List<Block>();
+        BlocksToAdd = new List<Block>();
         for (int i = 0; i < 4; i++)
         {
             for (int j = 0; j < BlockAmount; j++)
@@ -90,8 +93,6 @@ public MainPage()
         foreach (var block in Blocks)
             GameArea.Children.Add(block.Visual);
         UpdateBlockVisual();
-        BlocksToRemove = new List<Block>();
-        BlocksToAdd = new List<Block>();
         
         // Make timer
         GameTimer = Dispatcher.CreateTimer();
@@ -136,6 +137,7 @@ public MainPage()
             Blocks.Remove(block);
             BlocksToAdd.Add(block);
         }
+        BlocksToRemove.Clear();
         
         // Move the ball
         Ball.Slide();
@@ -158,24 +160,39 @@ public MainPage()
     private void StartGame()
     {
         // Start the timer so the game begins.
+        _isGameOver = false;
         RestartGame();
-        GameTimer?.Start();
+        GameTimer.Start();
         MessageLabel.IsVisible = false;
         _gamePlaying = true;
-        _isGameOver = false;
+        foreach (var block in BlocksToAdd)
+        {
+            Blocks.Add(block);
+            GameArea.Children.Add(block.Visual);
+        }
+        BlocksToAdd.Clear();
+
+        UpdateBlockVisual();
     }
 
     private void RestartGame()
     {
+        if(_points > _bestScore)
+            _bestScore = _points;
+        
+        _points = 0;
+        ScoreLabel.Text = $"Score: 0";
         _gamePlaying = false;
         GameTimer.Stop();
         
-
-        if(_points > _bestScore)
-            _bestScore = _points;
-
-        // TODO: Display the final score.
-
+        if (_isGameOver)
+        {
+            _strikes = 0;
+            MessageLabel.IsVisible = true;
+            MessageLabel.Text = $"Game Over!\nHigh Score: {_bestScore}";
+        }
+        
+        _isGameOver = false;
     }
 
     private void UpdatePaddleVisual()
@@ -194,6 +211,18 @@ public MainPage()
         {
             AbsoluteLayout.SetLayoutBounds(block.Visual, block.Bounds);
         }
+    }
+
+    private int BallMiss()
+    {
+        _strikes++;
+        if (_strikes >= 3)
+        {
+            _isGameOver = true;
+            RestartGame();
+        }
+
+        return 0;
     }
 
     // private void LoadBestScore()
