@@ -41,19 +41,25 @@
             </AbsoluteLayout.GestureRecognizers>
 
             <!-- Instructions / game over message -->
-            <Label x:Name="MessageLabel"
-                   Text="Breakout!\nTap/Click to start"
-                   FontSize="20"
-                   TextColor="White"
-                   HorizontalTextAlignment="Center"
-                   VerticalTextAlignment="Center"
-                   BackgroundColor="CornflowerBlue"
-                   Opacity="0.5"
-                   ZIndex="10"
-                   InputTransparent="True"
-                   AbsoluteLayout.LayoutBounds="0,0,360,360"
-                   AbsoluteLayout.LayoutFlags="None" />
-
+            <VerticalStackLayout x:Name="StartLabel"
+                BackgroundColor="CornflowerBlue"
+                ZIndex="10"
+                InputTransparent="True"
+                AbsoluteLayout.LayoutBounds="{Binding StartSceneSize}"
+                AbsoluteLayout.LayoutFlags="None" >
+                <Label x:Name="GameTitle"
+                       Text="BreakOut!"
+                       FontSize="30"
+                       TextColor="White"
+                       HorizontalTextAlignment="Center"
+                       VerticalTextAlignment="Center"/>
+                <Label x:Name="MessageLabel"
+                       Text="Tap/Click to start"
+                       FontSize="20"
+                       TextColor="White"
+                       HorizontalTextAlignment="Center"
+                       VerticalTextAlignment="Center"/>
+            </VerticalStackLayout>
         </AbsoluteLayout>
     </VerticalStackLayout>
 </ContentPage>

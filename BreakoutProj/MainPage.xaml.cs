@@ -15,10 +15,13 @@ public partial class MainPage : ContentPage
     private List<Block> Blocks { get; }
     private List<Block> BlocksToRemove { get; }
     private List<Block> BlocksToAdd { get; }
+    
+    public Rect StartSceneSize { get; set; }
 
 public MainPage()
     {
         InitializeComponent();
+        StartLabel.BindingContext = this;
         
         // Check device format (Mobile or PC) and set screenspace accordingly
         if (DeviceTypeFinder.FindDeviceFormat() == 0)
@@ -27,6 +30,9 @@ public MainPage()
             GameArea.HeightRequest = 450;
             // MessageLabel.Text = "You are playing on: PC";
 
+            StartSceneSize = new Rect(0, 0, GameArea.WidthRequest, GameArea.HeightRequest);
+            AbsoluteLayout.SetLayoutBounds(StartLabel, StartSceneSize);
+            
             BlockColumnAmount = 22;
         }
         else if (DeviceTypeFinder.FindDeviceFormat() == 1)
@@ -34,6 +40,9 @@ public MainPage()
             GameArea.WidthRequest = 360;
             GameArea.HeightRequest = 640;
             // MessageLabel.Text = "You are playing on: Mobile";
+            
+            StartSceneSize = new Rect(0, 0, GameArea.WidthRequest, GameArea.HeightRequest);
+            AbsoluteLayout.SetLayoutBounds(StartLabel, StartSceneSize);
             
             BlockColumnAmount = 10;
         }
@@ -195,7 +204,7 @@ public MainPage()
         _timeSpent = 0;
         GameTimer.Start();
         GameSpent.Start();
-        MessageLabel.IsVisible = false;
+        StartLabel.IsVisible = false;
         _gamePlaying = true;
         foreach (var block in BlocksToAdd)
         {
@@ -227,7 +236,7 @@ public MainPage()
         if (_isGameOver)
         {
             _strikes = 0;
-            MessageLabel.IsVisible = true;
+            StartLabel.IsVisible = true;
             MessageLabel.Text = $"Game Over!\nnShortest Time: {_bestScore}";
             
             _isGameOver = false;
@@ -235,7 +244,7 @@ public MainPage()
         else if (_isGameWin)
         {
             _strikes = 0;
-            MessageLabel.IsVisible = true;
+            StartLabel.IsVisible = true;
             MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore}";
 
             _isGameWin = false;
