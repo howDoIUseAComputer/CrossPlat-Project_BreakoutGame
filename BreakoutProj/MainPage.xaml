@@ -15,16 +15,15 @@
                FontSize="20"
                HorizontalOptions="Center" />
         
-        <HorizontalStackLayout x:Name="DebugMisc"
+        <HorizontalStackLayout x:Name="TimeAndHighScore"
                                Spacing="10"
                                HorizontalOptions="Center">
-            <!-- Temp Debug Code -->
-            <Label x:Name="XandYPos"
-                   Text="X: 0, Y: 0"
+            <Label x:Name="TimeSpent"
+                   Text="Time: 0"
                    FontSize="10"
                    HorizontalOptions="Start" />
-            <Label x:Name="XandYVelocity"
-                   Text="XV: 0, YV: 0"
+            <Label x:Name="HighestScore"
+                   Text="High Score: 0"
                    FontSize="10"
                    HorizontalOptions="End" />
         </HorizontalStackLayout>
