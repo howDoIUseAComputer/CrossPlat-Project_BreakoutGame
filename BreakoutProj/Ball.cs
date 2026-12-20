@@ -118,6 +118,11 @@ namespace BreakoutProj
                 VelocityX++;
             else
                 VelocityX--;
+            
+            if (VelocityY > 0)
+                VelocityY++;
+            else
+                VelocityY--;
         }
 
         public void SlowDown(bool isHalfway)
@@ -129,8 +134,8 @@ namespace BreakoutProj
             }
             else
             {
-                VelocityX = 2;
-                VelocityY = 7;
+                VelocityX = 5;
+                VelocityY = 10;
             }
         }
         
