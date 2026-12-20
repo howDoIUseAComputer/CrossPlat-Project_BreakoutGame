@@ -15,7 +15,7 @@ namespace BreakoutProj
         private static double BallHeight => 16;
         public Image BallVisual { get; private set; } = new()
         {
-            Source = "test_ball.png",
+            Source = "ball.png",
             WidthRequest = BallWidth,
             HeightRequest = BallHeight,
             Aspect = Aspect.Fill,
