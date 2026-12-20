@@ -35,7 +35,7 @@ public MainPage()
             GameArea.HeightRequest = 640;
             // MessageLabel.Text = "You are playing on: Mobile";
             
-            BlockColumnAmount = 12;
+            BlockColumnAmount = 10;
         }
         
         // Make paddle
@@ -136,7 +136,7 @@ public MainPage()
                 BlocksToRemove.Add(block);
 
                 _points++;
-                ScoreLabel.Text = $"Score: {_points}";
+                ScoreLabel.Text = $"Blocks Left: {BlockColumnAmount*4-_points}";
 
                 if (_points >= 6)
                 {
@@ -149,7 +149,7 @@ public MainPage()
             }
         }
         
-        if (Blocks.Count == 0)
+        if (BlocksToAdd.Count == BlockColumnAmount*4)
         {
             _isGameWin = true;
             RestartGame();
@@ -192,8 +192,9 @@ public MainPage()
         // Start the timer so the game begins.
         _isGameOver = false;
         RestartGame();
-        GameTimer.Start();
         _timeSpent = 0;
+        GameTimer.Start();
+        GameSpent.Start();
         MessageLabel.IsVisible = false;
         _gamePlaying = true;
         foreach (var block in BlocksToAdd)
@@ -219,6 +220,7 @@ public MainPage()
         ScoreLabel.Text = $"Score: 0";
         _gamePlaying = false;
         GameTimer.Stop();
+        GameSpent.Stop();
         Ball.RestartBallPos();
         Paddle.RestartPaddlePos();
         
@@ -277,7 +279,7 @@ public MainPage()
 
     private void LoadBestScore()
     {
-        _bestScore = Preferences.Default.Get("HighScore", 0);
+        _bestScore = Preferences.Default.Get("HighScore", 999);
         HighestScore.Text = $"Shortest Time: {_bestScore} seconds";
     }
 }
