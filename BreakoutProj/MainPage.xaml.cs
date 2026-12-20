@@ -5,7 +5,7 @@ public partial class MainPage : ContentPage
     private bool _gamePlaying, _isGameOver, _isGameWin;
 
     private int _points, _timeSpent, _bestScore, _strikes = 0;
-    private int BlockAmount { get; }
+    private int BlockColumnAmount { get; }
     private const int PointerOffset = 100, BlockXOffset = 36, BlockYOffset = 16;
 
     private IDispatcherTimer GameTimer { get; } // created in MainPage()
@@ -27,7 +27,7 @@ public MainPage()
             GameArea.HeightRequest = 450;
             // MessageLabel.Text = "You are playing on: PC";
 
-            BlockAmount = 22;
+            BlockColumnAmount = 22;
         }
         else if (DeviceTypeFinder.FindDeviceFormat() == 1)
         {
@@ -35,7 +35,7 @@ public MainPage()
             GameArea.HeightRequest = 640;
             // MessageLabel.Text = "You are playing on: Mobile";
             
-            BlockAmount = 12;
+            BlockColumnAmount = 12;
         }
         
         // Make paddle
@@ -61,7 +61,7 @@ public MainPage()
         BlocksToAdd = new List<Block>();
         for (int i = 0; i < 4; i++)
         {
-            for (int j = 0; j < BlockAmount; j++)
+            for (int j = 0; j < BlockColumnAmount; j++)
             {
                 switch (i)
                 {
@@ -168,8 +168,8 @@ public MainPage()
         UpdateBallVisual();
 
         // DEBUG CODE
-        TimeSpent.Text = $"X: {Ball.GetXPos()}, Y: {Ball.GetYPos()}";
-        HighestScore.Text = $"XV: {Ball.GetXVel()}, YV: {Ball.GetYVel()}";
+        // TimeSpent.Text = $"X: {Ball.GetXPos()}, Y: {Ball.GetYPos()}";
+        // HighestScore.Text = $"XV: {Ball.GetXVel()}, YV: {Ball.GetYVel()}";
     }
 
     private void TimerTick2(object? sender, EventArgs e)
@@ -261,14 +261,16 @@ public MainPage()
 
     private int BallMiss()
     {
-        _strikes++;
+        if(Ball.GetYVel() <= 20)
+            _strikes++;
         if (_strikes >= 3)
         {
             _isGameOver = true;
             RestartGame();
         }
         
-        Ball.SlowDown(Blocks.Count <= BlockAmount/2);
+        // Total Blocks Calculated by BlockColumnAmount * 4 / 2, thus can be shortened to BlockColumnAmount*2
+        Ball.SlowDown(Blocks.Count <= BlockColumnAmount*2);
 
         return 0;
     }
