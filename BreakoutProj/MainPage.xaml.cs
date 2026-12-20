@@ -9,6 +9,7 @@ public partial class MainPage : ContentPage
     private const int PointerOffset = 100, BlockXOffset = 36, BlockYOffset = 16;
 
     private IDispatcherTimer GameTimer { get; } // created in MainPage()
+    private IDispatcherTimer GameSpent { get; } // For measuring the time in seconds
     private Paddle Paddle { get; }
     private Ball Ball { get; }
     private List<Block> Blocks { get; }
@@ -18,7 +19,7 @@ public partial class MainPage : ContentPage
 public MainPage()
     {
         InitializeComponent();
-
+        
         // Check device format (Mobile or PC) and set screenspace accordingly
         if (DeviceTypeFinder.FindDeviceFormat() == 0)
         {
@@ -98,8 +99,14 @@ public MainPage()
         GameTimer = Dispatcher.CreateTimer();
         GameTimer.Interval = TimeSpan.FromMilliseconds(20);
         GameTimer.Tick += TimerTick;
+        
+        // Make timer 2
+        GameSpent = Dispatcher.CreateTimer();
+        GameSpent.Interval = TimeSpan.FromSeconds(1);
+        GameSpent.Tick += TimerTick;
 
-        // LoadBestScore();
+        // Load Best Score
+        LoadBestScore();
     }
 
     private void GameArea_Tapped(object sender, TappedEventArgs e)
@@ -143,10 +150,14 @@ public MainPage()
         Ball.Slide();
         // Update the ball
         UpdateBallVisual();
+        
+        // Time Spent
+        _timeSpent++;
+        TimeSpent.Text =  $"Time: {_timeSpent}";
 
         // DEBUG CODE
-        XandYPos.Text = $"X: {Ball.GetXPos()}, Y: {Ball.GetYPos()}";
-        XandYVelocity.Text = $"XV: {Ball.GetXVel()}, YV: {Ball.GetYVel()}";
+        TimeSpent.Text = $"X: {Ball.GetXPos()}, Y: {Ball.GetYPos()}";
+        HighestScore.Text = $"XV: {Ball.GetXVel()}, YV: {Ball.GetYVel()}";
     }
 
     private void GameArea_Pointer(object sender, PointerEventArgs e)
@@ -163,6 +174,7 @@ public MainPage()
         _isGameOver = false;
         RestartGame();
         GameTimer.Start();
+        _timeSpent = 0;
         MessageLabel.IsVisible = false;
         _gamePlaying = true;
         foreach (var block in BlocksToAdd)
@@ -177,9 +189,13 @@ public MainPage()
 
     private void RestartGame()
     {
-        if(_points > _bestScore)
+        if (_points > _bestScore)
+        {
             _bestScore = _points;
-        
+            Preferences.Default.Set("HighScore", _bestScore);
+            HighestScore.Text = $"High Score: {_bestScore}";
+        }
+
         _points = 0;
         ScoreLabel.Text = $"Score: 0";
         _gamePlaying = false;
@@ -225,8 +241,9 @@ public MainPage()
         return 0;
     }
 
-    // private void LoadBestScore()
-    // {
-    //     // TODO: Load the saved best score using Preferences.
-    // }
+    private void LoadBestScore()
+    {
+        _bestScore = Preferences.Default.Get("HighScore", 0);
+        HighestScore.Text = $"High Score: {_bestScore}";
+    }
 }
