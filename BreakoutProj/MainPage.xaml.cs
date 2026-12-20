@@ -102,9 +102,9 @@ public MainPage()
         GameTimer.Tick += TimerTick;
         
         // Make timer 2
-        // GameSpent = Dispatcher.CreateTimer();
-        // GameSpent.Interval = TimeSpan.FromSeconds(1);
-        // GameSpent.Tick += TimerTick2;
+        GameSpent = Dispatcher.CreateTimer();
+        GameSpent.Interval = TimeSpan.FromSeconds(1);
+        GameSpent.Tick += TimerTick2;
 
         // Load Best Score
         LoadBestScore();
@@ -208,11 +208,11 @@ public MainPage()
 
     private void RestartGame()
     {
-        if (_points > _bestScore)
+        if (_timeSpent < _bestScore && _points == BlockColumnAmount*4)
         {
-            _bestScore = _points;
+            _bestScore = _timeSpent;
             Preferences.Default.Set("HighScore", _bestScore);
-            HighestScore.Text = $"High Score: {_bestScore}";
+            HighestScore.Text = $"Shortest Time: {_bestScore}";
         }
 
         _points = 0;
@@ -226,7 +226,7 @@ public MainPage()
         {
             _strikes = 0;
             MessageLabel.IsVisible = true;
-            MessageLabel.Text = $"Game Over!\nHigh Score: {_bestScore}";
+            MessageLabel.Text = $"Game Over!\nnShortest Time: {_bestScore}";
             
             _isGameOver = false;
         }
@@ -234,7 +234,7 @@ public MainPage()
         {
             _strikes = 0;
             MessageLabel.IsVisible = true;
-            MessageLabel.Text = $"You Win!\nHigh Score: {_bestScore}";
+            MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore}";
 
             _isGameWin = false;
         }
@@ -278,6 +278,6 @@ public MainPage()
     private void LoadBestScore()
     {
         _bestScore = Preferences.Default.Get("HighScore", 0);
-        HighestScore.Text = $"High Score: {_bestScore}";
+        HighestScore.Text = $"Shortest Time: {_bestScore} seconds";
     }
 }
