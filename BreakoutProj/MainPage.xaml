@@ -42,15 +42,16 @@
 
             <!-- Instructions / game over message -->
             <Label x:Name="MessageLabel"
-                   Text="Tap/Click to start"
+                   Text="Breakout!\nTap/Click to start"
                    FontSize="20"
                    TextColor="White"
                    HorizontalTextAlignment="Center"
                    VerticalTextAlignment="Center"
-                   BackgroundColor="#80000000"
+                   BackgroundColor="CornflowerBlue"
+                   Opacity="0.5"
                    ZIndex="10"
                    InputTransparent="True"
-                   AbsoluteLayout.LayoutBounds="65,100,310,100"
+                   AbsoluteLayout.LayoutBounds="0,0,360,360"
                    AbsoluteLayout.LayoutFlags="None" />
 
         </AbsoluteLayout>
