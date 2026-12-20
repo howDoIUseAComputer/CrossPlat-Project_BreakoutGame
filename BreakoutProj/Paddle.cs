@@ -5,10 +5,10 @@
         private double X { get; set; } = x;
         private double Y { get; } = y;
         private static double Width => 160;
-        private static double Height => 56;
+        private static double Height => 24;
         public Image Visual { get; private set; } = new()
         {
-            Source = "bat_hitter.png",
+            Source = "paddle.png",
             WidthRequest = Width,
             HeightRequest = Height,
             Aspect = Aspect.Fill,
