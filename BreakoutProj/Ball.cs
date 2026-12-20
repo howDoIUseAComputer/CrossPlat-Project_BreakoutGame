@@ -9,6 +9,7 @@ namespace BreakoutProj
     {
         private double BallX { get; set; } = ballX;
         private double BallY { get; set; } = ballY;
+        private double BallRotationAngle { get; set; } = 0;
         private double VelocityX { get; set; } = 1;
         private double VelocityY { get; set; } = 5;
         private static double BallWidth => 16;
@@ -33,8 +34,15 @@ namespace BreakoutProj
             InputTransparent = true
         };
 
-        // public double _startX = x;
-        // public double _startY = y;
+
+        private readonly double _startX = ballX;
+        private readonly double _startY = ballY;
+        public void RestartBallPos()
+        {
+            BallX = _startX;
+            BallY = _startY;
+        }
+
 
         // The area the ball can move to on the board.
         public Rect BallBounds => new (BallX, BallY, BallWidth, BallHeight);

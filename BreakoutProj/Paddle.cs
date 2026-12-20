@@ -3,7 +3,7 @@
     public class Paddle(double x, double y)
     {
         private double X { get; set; } = x;
-        private double Y { get; } = y;
+        private double Y { get; set; } = y;
         private static double Width => 160;
         private static double Height => 24;
         public Image Visual { get; private set; } = new()
@@ -16,7 +16,13 @@
             InputTransparent = true
         };
 
-        private double _startX = x;
+        private readonly double _startX = x;
+        private readonly double _startY = y;
+        public void RestartPaddlePos()
+        {
+            X = _startX;
+            Y = _startY;
+        }
 
         // The area the paddle can move to on the board.
         public Rect Bounds => new (X, Y, Width, Height);

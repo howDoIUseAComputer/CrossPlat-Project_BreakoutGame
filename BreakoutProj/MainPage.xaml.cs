@@ -219,6 +219,8 @@ public MainPage()
         ScoreLabel.Text = $"Score: 0";
         _gamePlaying = false;
         GameTimer.Stop();
+        Ball.RestartBallPos();
+        Paddle.RestartPaddlePos();
         
         if (_isGameOver)
         {
