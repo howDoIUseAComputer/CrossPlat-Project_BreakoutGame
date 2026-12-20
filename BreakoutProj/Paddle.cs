@@ -8,7 +8,7 @@
         private static double Height => 56;
         public Image Visual { get; private set; } = new()
         {
-            Source = "paddle.svg",
+            Source = "bat_hitter.png",
             WidthRequest = Width,
             HeightRequest = Height,
             Aspect = Aspect.Fill,
