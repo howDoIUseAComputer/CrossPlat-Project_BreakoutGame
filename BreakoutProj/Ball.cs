@@ -9,7 +9,6 @@ namespace BreakoutProj
     {
         private double BallX { get; set; } = ballX;
         private double BallY { get; set; } = ballY;
-        private double BallRotationAngle { get; set; } = 0;
         private double VelocityX { get; set; } = 1;
         private double VelocityY { get; set; } = 5;
         private static double BallWidth => 16;
@@ -34,7 +33,6 @@ namespace BreakoutProj
             InputTransparent = true
         };
 
-
         private readonly double _startX = ballX;
         private readonly double _startY = ballY;
         public void RestartBallPos()
@@ -42,18 +40,23 @@ namespace BreakoutProj
             BallX = _startX;
             BallY = _startY;
         }
-
-
+        
         // The area the ball can move to on the board.
         public Rect BallBounds => new (BallX, BallY, BallWidth, BallHeight);
 
         private Rect BallHitBox => new (BallX, BallY, BallWidth, BallHeight);
 
         // Makes the ball move, called every frame
+        // Update: Also makes the ball rotate
         public void Slide()
         {
             BallX += VelocityX;
             BallY += VelocityY;
+            
+            if(VelocityX < 0)
+                BallVisual.Rotation += Math.Round((VelocityX+VelocityY)/2);
+            else
+                BallVisual.Rotation -= Math.Round((VelocityX+VelocityY)/2);
         }
 
         public void Bounce()
