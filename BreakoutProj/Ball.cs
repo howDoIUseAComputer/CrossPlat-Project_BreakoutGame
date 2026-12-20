@@ -23,6 +23,16 @@ namespace BreakoutProj
             InputTransparent = true
         };
 
+        public Image BallShadingVisual { get; private set; } = new()
+        {
+            Source = "shading.png",
+            WidthRequest = BallWidth,
+            HeightRequest = BallHeight,
+            Aspect = Aspect.Fill,
+            ZIndex = 4,
+            InputTransparent = true
+        };
+
         // public double _startX = x;
         // public double _startY = y;
 
@@ -78,7 +88,41 @@ namespace BreakoutProj
 
             VelocityY = Math.Abs(VelocityY);
         }
+        public Rect GetBallHitBox()
+        {
+            return BallHitBox;
+        }
 
+        public void GoFaster()
+        {
+            if (VelocityY > 0)
+                VelocityY++;
+            else
+                VelocityY--;
+        }
+
+        public void GoFasterHarder()
+        {
+            if (VelocityX > 0)
+                VelocityX++;
+            else
+                VelocityX--;
+        }
+
+        public void SlowDown(bool isHalfway)
+        {
+            if (!isHalfway)
+            {
+                VelocityX = 1;
+                VelocityY = 5;
+            }
+            else
+            {
+                VelocityX = 2;
+                VelocityY = 7;
+            }
+        }
+        
         // Debug methods
         public double GetXPos()
         {
@@ -99,11 +143,7 @@ namespace BreakoutProj
         {
             return VelocityY;
         }
-
-        // Used for debugging purposes
-        public Rect GetBallHitBox()
-        {
-            return BallHitBox;
-        }
+        
+        
     }
 }
