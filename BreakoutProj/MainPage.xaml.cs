@@ -2,7 +2,7 @@
 
 public partial class MainPage : ContentPage
 {
-    private bool _gamePlaying, _isGameOver;
+    private bool _gamePlaying, _isGameOver, _isGameWin;
 
     private int _points, _timeSpent, _bestScore, _strikes = 0;
     private int BlockAmount { get; }
@@ -52,6 +52,7 @@ public MainPage()
             BallMiss
             );
         GameArea.Children.Add(Ball.BallVisual);
+        GameArea.Children.Add(Ball.BallShadingVisual);
         UpdateBallVisual();
         
         // Make blocks
@@ -101,9 +102,9 @@ public MainPage()
         GameTimer.Tick += TimerTick;
         
         // Make timer 2
-        GameSpent = Dispatcher.CreateTimer();
-        GameSpent.Interval = TimeSpan.FromSeconds(1);
-        GameSpent.Tick += TimerTick;
+        // GameSpent = Dispatcher.CreateTimer();
+        // GameSpent.Interval = TimeSpan.FromSeconds(1);
+        // GameSpent.Tick += TimerTick2;
 
         // Load Best Score
         LoadBestScore();
@@ -136,7 +137,22 @@ public MainPage()
 
                 _points++;
                 ScoreLabel.Text = $"Score: {_points}";
+
+                if (_points >= 6)
+                {
+                    Ball.GoFasterHarder();
+                }
+                else
+                {
+                    Ball.GoFaster();
+                }
             }
+        }
+        
+        if (Blocks.Count == 0)
+        {
+            _isGameWin = true;
+            RestartGame();
         }
 
         foreach (var block in BlocksToRemove)
@@ -150,14 +166,17 @@ public MainPage()
         Ball.Slide();
         // Update the ball
         UpdateBallVisual();
-        
-        // Time Spent
-        _timeSpent++;
-        TimeSpent.Text =  $"Time: {_timeSpent}";
 
         // DEBUG CODE
         TimeSpent.Text = $"X: {Ball.GetXPos()}, Y: {Ball.GetYPos()}";
         HighestScore.Text = $"XV: {Ball.GetXVel()}, YV: {Ball.GetYVel()}";
+    }
+
+    private void TimerTick2(object? sender, EventArgs e)
+    {
+        // Time Spent
+        _timeSpent++;
+        TimeSpent.Text =  $"Time: {_timeSpent}";
     }
 
     private void GameArea_Pointer(object sender, PointerEventArgs e)
@@ -206,9 +225,17 @@ public MainPage()
             _strikes = 0;
             MessageLabel.IsVisible = true;
             MessageLabel.Text = $"Game Over!\nHigh Score: {_bestScore}";
+            
+            _isGameOver = false;
         }
-        
-        _isGameOver = false;
+        else if (_isGameWin)
+        {
+            _strikes = 0;
+            MessageLabel.IsVisible = true;
+            MessageLabel.Text = $"You Win!\nHigh Score: {_bestScore}";
+
+            _isGameWin = false;
+        }
     }
 
     private void UpdatePaddleVisual()
@@ -219,6 +246,7 @@ public MainPage()
     private void UpdateBallVisual()
     {
         AbsoluteLayout.SetLayoutBounds(Ball.BallVisual, Ball.BallBounds);
+        AbsoluteLayout.SetLayoutBounds(Ball.BallShadingVisual, Ball.BallBounds);
     }
 
     private void UpdateBlockVisual()
@@ -237,6 +265,8 @@ public MainPage()
             _isGameOver = true;
             RestartGame();
         }
+        
+        Ball.SlowDown(Blocks.Count <= BlockAmount/2);
 
         return 0;
     }
