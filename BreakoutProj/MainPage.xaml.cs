@@ -22,11 +22,11 @@ public MainPage()
         // Check device format (Mobile or PC) and set screenspace accordingly
         if (DeviceTypeFinder.FindDeviceFormat() == 0)
         {
-            GameArea.WidthRequest = 800;
+            GameArea.WidthRequest = 790;
             GameArea.HeightRequest = 450;
             // MessageLabel.Text = "You are playing on: PC";
 
-            BlockAmount = 32;
+            BlockAmount = 22;
         }
         else if (DeviceTypeFinder.FindDeviceFormat() == 1)
         {
