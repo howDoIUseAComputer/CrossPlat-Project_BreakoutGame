@@ -27,7 +27,8 @@
         // The area the paddle can move to on the board.
         public Rect Bounds => new (X, Y, Width, Height);
 
-        private Rect PaddleHitBox => new (X, Y, Width, Height/2);
+        private Rect PaddleHitBoxLeft => new (X, Y, Width/2, Height/2);
+        private Rect PaddleHitBoxRight => new(X + Width / 2, Y, Width / 2, Height / 2);
 
         // Makes the paddle move, called when pointer moved
         public void Slide(double x)
@@ -35,9 +36,14 @@
             X = x;
         }
 
-        public Rect GetPaddleHitBox()
+        public Rect GetPaddleHitBoxLeft()
         {
-            return PaddleHitBox;
+            return PaddleHitBoxLeft;
+        }
+
+        public Rect GetPaddleHitBoxRight()
+        {
+            return PaddleHitBoxRight;
         }
     }
 }
