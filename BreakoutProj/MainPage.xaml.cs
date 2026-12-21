@@ -48,7 +48,7 @@ public MainPage()
         }
         
         // Make paddle
-        Paddle = new Paddle(150, GameArea.HeightRequest-64);
+        Paddle = new Paddle(160, GameArea.HeightRequest-64);
         GameArea.Children.Add(Paddle.Visual);
         UpdatePaddleVisual();
 
@@ -272,8 +272,8 @@ public MainPage()
 
     private int BallMiss()
     {
-        if(Ball.GetYVel() <= 20)
-            _strikes++;
+        _strikes++;
+
         if (_strikes >= 3)
         {
             _isGameOver = true;
