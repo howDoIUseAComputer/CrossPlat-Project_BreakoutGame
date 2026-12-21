@@ -1,3 +1,5 @@
+using Plugin.Maui.Audio;
+
 namespace BreakoutProj
 {
     public class Ball(double ballX,
@@ -6,7 +8,8 @@ namespace BreakoutProj
         double gameAreaHeight,
         Func<Rect> getPaddleHitBoxLeft,
         Func<Rect> getPaddleHitBoxRight,
-        Func<int> ballMiss)
+        Func<int> ballMiss,
+        IAudioPlayer? paddleSound)
     {
         private double BallX { get; set; } = ballX;
         private double BallY { get; set; } = ballY;
@@ -85,12 +88,16 @@ namespace BreakoutProj
                 VelocityX = -Math.Abs(VelocityX);
 
                 VelocityY = -Math.Abs(VelocityY);
+
+                paddleSound?.Play();
             }
             if (BallHitBox.IntersectsWith(getPaddleHitBoxRight()))
             {
                 VelocityX = Math.Abs(VelocityX);
                 
                 VelocityY = -Math.Abs(VelocityY);
+
+                paddleSound?.Play();
             }
         }
 
