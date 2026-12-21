@@ -2,9 +2,9 @@
 
 public partial class MainPage : ContentPage
 {
-    private bool _gamePlaying, _isGameOver, _isGameWin;
+    private bool _gamePlaying, _isGameOver, _isGameWin, _levelSelected, _isSoundEnabled, _confirmReset = false;
 
-    private int _points, _timeSpent, _bestScore, _strikes = 0;
+    private int _points, _timeSpent, _bestScore1, _bestScore2, _bestScore3, _strikes = 0, _level = 1, _levelUnlocked;
     private int BlockColumnAmount { get; }
     private const int PointerOffset = 100, BlockXOffset = 36, BlockYOffset = 16;
 
@@ -21,7 +21,6 @@ public partial class MainPage : ContentPage
 public MainPage()
     {
         InitializeComponent();
-        StartLabel.BindingContext = this;
         
         // Check device format (Mobile or PC) and set screenspace accordingly
         if (DeviceTypeFinder.FindDeviceFormat() == 0)
@@ -30,7 +29,7 @@ public MainPage()
             GameArea.HeightRequest = 450;
             // MessageLabel.Text = "You are playing on: PC";
 
-            StartSceneSize = new Rect(0, 0, GameArea.WidthRequest, GameArea.HeightRequest);
+            StartSceneSize = new Rect(0, 100, GameArea.WidthRequest, GameArea.HeightRequest);
             AbsoluteLayout.SetLayoutBounds(StartLabel, StartSceneSize);
             
             BlockColumnAmount = 22;
@@ -41,7 +40,7 @@ public MainPage()
             GameArea.HeightRequest = 640;
             // MessageLabel.Text = "You are playing on: Mobile";
             
-            StartSceneSize = new Rect(0, 0, GameArea.WidthRequest, GameArea.HeightRequest);
+            StartSceneSize = new Rect(0, 100, GameArea.WidthRequest, GameArea.HeightRequest);
             AbsoluteLayout.SetLayoutBounds(StartLabel, StartSceneSize);
             
             BlockColumnAmount = 10;
@@ -57,7 +56,8 @@ public MainPage()
             GameArea.HeightRequest/2,
             GameArea.WidthRequest,
             GameArea.HeightRequest,
-            Paddle.GetPaddleHitBox,
+            Paddle.GetPaddleHitBoxLeft,
+            Paddle.GetPaddleHitBoxRight,
             BallMiss
             );
         GameArea.Children.Add(Ball.BallVisual);
@@ -117,13 +117,71 @@ public MainPage()
 
         // Load Best Score
         LoadBestScore();
+
+        switch(_levelUnlocked)
+        {
+            case 1:
+                LevelSelect2.IsEnabled = false;
+                LevelSelect3.IsEnabled = false;
+                break;
+
+            case 2:
+                LevelSelect3.IsEnabled = false;
+                break;
+        }
+    }
+
+    private async void LevelButton_Clicked(object sender, TappedEventArgs e)
+    {
+        if(sender == LevelSelect1)
+        {
+            GameTitle.Text = "Level 1";
+            HighestScore.Text = $"Level 1 Shortest Time: {_bestScore1}";
+            _level = 1;
+        }
+        else if(sender == LevelSelect2)
+        {
+            GameTitle.Text = "Level 2";
+            HighestScore.Text = $"Level 2 Shortest Time: {_bestScore2}";
+            _level = 2;
+        }
+        else if(sender == LevelSelect3)
+        {
+            GameTitle.Text = "Level 3";
+            HighestScore.Text = $"Level 3 Shortest Time: {_bestScore3}";
+            _level = 3;
+        }
+        
+        LevelSelect1.IsVisible = false;
+        LevelSelect2.IsVisible = false;
+        LevelSelect3.IsVisible = false;
+        Settings.IsVisible = false;
+        _levelSelected = true;
+        MessageLabel.IsVisible = true;
+        LevelTimings.IsVisible = false;
     }
 
     private void GameArea_Tapped(object sender, TappedEventArgs e)
     {
-        // Start the game
-        if (!_gamePlaying)
+        // Show the level, then start the game
+        if (!_gamePlaying && _levelSelected)
+        {
+            switch (_level)
+            {
+                case 1:
+                    GameTitle.Text = "Level 1";
+                    break;
+
+                case 2:
+                    GameTitle.Text = "Level 2";
+                    break;
+
+                case 3:
+                    GameTitle.Text = "Level 3";
+                    break;
+            }
             StartGame();
+        }
     }
 
     private void TimerTick(object? sender, EventArgs e)
@@ -177,8 +235,8 @@ public MainPage()
         UpdateBallVisual();
 
         // DEBUG CODE
-        // TimeSpent.Text = $"X: {Ball.GetXPos()}, Y: {Ball.GetYPos()}";
-        // HighestScore.Text = $"XV: {Ball.GetXVel()}, YV: {Ball.GetYVel()}";
+        //TimeSpent.Text = $"X: {Ball.GetXPos()}, Y: {Ball.GetYPos()}";
+        //HighestScore.Text = $"XV: {Ball.GetXVel()}, YV: {Ball.GetYVel()}";
     }
 
     private void TimerTick2(object? sender, EventArgs e)
@@ -190,15 +248,20 @@ public MainPage()
 
     private void GameArea_Pointer(object sender, PointerEventArgs e)
     {
-        var whereIsPoint = e.GetPosition(GameArea);
-        if(whereIsPoint != null)
-            Paddle.Slide(whereIsPoint.Value.X - PointerOffset);
-        UpdatePaddleVisual();
+        if (_gamePlaying)
+        {
+            var whereIsPoint = e.GetPosition(GameArea);
+            if (whereIsPoint != null)
+                Paddle.Slide(whereIsPoint.Value.X - PointerOffset);
+            UpdatePaddleVisual();
+        }
     }
 
     private void StartGame()
     {
         // Start the timer so the game begins.
+        ScoreLabel.IsVisible = true;
+        TimeAndHighScore.IsVisible = true;
         _isGameOver = false;
         RestartGame();
         _timeSpent = 0;
@@ -218,11 +281,11 @@ public MainPage()
 
     private void RestartGame()
     {
-        if (_timeSpent < _bestScore && _points == BlockColumnAmount*4)
+        if (_timeSpent < _bestScore1 && _points == BlockColumnAmount*4)
         {
-            _bestScore = _timeSpent;
-            Preferences.Default.Set("HighScore", _bestScore);
-            HighestScore.Text = $"Shortest Time: {_bestScore}";
+            _bestScore1 = _timeSpent;
+            Preferences.Default.Set("HighScore1", _bestScore1);
+            HighestScore.Text = $"Level 1 Shortest Time: {_bestScore1}";
         }
 
         _points = 0;
@@ -230,14 +293,27 @@ public MainPage()
         _gamePlaying = false;
         GameTimer.Stop();
         GameSpent.Stop();
+        Ball.SlowDown(false);
         Ball.RestartBallPos();
         Paddle.RestartPaddlePos();
         
         if (_isGameOver)
         {
             _strikes = 0;
+            GameTitle.Text = "Game Over!";
             StartLabel.IsVisible = true;
-            MessageLabel.Text = $"Game Over!\nnShortest Time: {_bestScore}";
+            switch(_level)
+            {
+                case 1:
+                    MessageLabel.Text = $"Shortest Time: {_bestScore1}";
+                    break;
+                case 2:
+                    MessageLabel.Text = $"Shortest Time: {_bestScore2}";
+                    break;
+                case 3:
+                    MessageLabel.Text = $"Shortest Time: {_bestScore3}";
+                    break;
+            }
             
             _isGameOver = false;
         }
@@ -245,7 +321,23 @@ public MainPage()
         {
             _strikes = 0;
             StartLabel.IsVisible = true;
-            MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore}";
+            switch(_level)
+            {
+                case 1:
+                    MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore1}";
+                    _level++;
+                    _levelUnlocked = _level;
+                    break;
+                case 2:
+                    MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore2}";
+                    _level++;
+                    _levelUnlocked = _level;
+                    break;
+                case 3:
+                    MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore3}";
+                    _levelUnlocked = _level;
+                    break;
+            }
 
             _isGameWin = false;
         }
@@ -286,9 +378,79 @@ public MainPage()
         return 0;
     }
 
+    private void Settings_Clicked(object sender, EventArgs e)
+    {
+        if (sender == Settings)
+        {
+            Settings.IsVisible = false;
+            LevelSelect1.IsVisible = false;
+            LevelSelect2.IsVisible = false;
+            LevelSelect3.IsVisible = false;
+            MessageLabel.IsVisible = false;
+            LevelTimings.IsVisible = false;
+
+            SettingsMenu.IsVisible = true;
+        }
+        else if (sender == Settings1)
+        {
+            if(_isSoundEnabled)
+                Settings1.Text = "Enable Sound";
+            else
+                Settings1.Text = "Disable Sound";
+
+            _isSoundEnabled = !_isSoundEnabled;
+            Preferences.Default.Set("Sound", _isSoundEnabled);
+
+        }
+        else if (sender == Settings2)
+        {
+            if (!_confirmReset)
+            {
+                Settings2.Text = "Are you sure?";
+                _confirmReset = true;
+            }
+            else
+            {
+                _confirmReset = false;
+                Preferences.Default.Set("HighScore1", 999);
+                Preferences.Default.Set("HighScore2", 999);
+                Preferences.Default.Set("HighScore3", 999);
+
+                Preferences.Default.Set("LevelUnlocked", 1);
+
+                _bestScore1 = Preferences.Default.Get("HighScore1", 999);
+                _bestScore2 = Preferences.Default.Get("HighScore2", 999);
+                _bestScore3 = Preferences.Default.Get("HighScore3", 999);
+
+                _levelUnlocked = Preferences.Default.Get("LevelUnlocked", 1);
+                Settings2.Text = "Data Deleted!";
+            }
+        }
+        else
+        {
+            SettingsMenu.IsVisible = false;
+            Settings.IsVisible = true;
+            LevelSelect1.IsVisible = true;
+            LevelSelect2.IsVisible = true;
+            LevelSelect3.IsVisible = true;
+            MessageLabel.IsVisible = true;
+            LevelTimings.IsVisible = true;
+        }
+    }
+
     private void LoadBestScore()
     {
-        _bestScore = Preferences.Default.Get("HighScore", 999);
-        HighestScore.Text = $"Shortest Time: {_bestScore} seconds";
+        _bestScore1 = Preferences.Default.Get("HighScore1", 999);
+        _bestScore2 = Preferences.Default.Get("HighScore2", 999);
+        _bestScore3 = Preferences.Default.Get("HighScore3", 999);
+
+        _levelUnlocked = Preferences.Default.Get("LevelUnlocked", 1);
+        _isSoundEnabled = Preferences.Default.Get("Sound", true);
+
+        HighestScore.Text = $"Level 1 Shortest Time: {_bestScore1} seconds";
+
+        LevelTimings.Text = $"Level 1 Shortest Time: {_bestScore1} seconds\n" +
+                            $"Level 2 Shortest Time: {_bestScore2} seconds\n" +
+                            $"Level 3 Shortest Time: {_bestScore3} seconds";
     }
 }
