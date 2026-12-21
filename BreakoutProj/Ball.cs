@@ -4,7 +4,8 @@ namespace BreakoutProj
         double ballY,
         double gameAreaWidth,
         double gameAreaHeight,
-        Func<Rect> getPaddleHitBox,
+        Func<Rect> getPaddleHitBoxLeft,
+        Func<Rect> getPaddleHitBoxRight,
         Func<int> ballMiss)
     {
         private double BallX { get; set; } = ballX;
@@ -79,13 +80,16 @@ namespace BreakoutProj
             }
 
             // Collision with Paddle
-            if (BallHitBox.IntersectsWith(getPaddleHitBox()))
+            if (BallHitBox.IntersectsWith(getPaddleHitBoxLeft()))
             {
-                if (VelocityX > 0)
-                    VelocityX = Math.Abs(VelocityX);
-                else
-                    VelocityX = -Math.Abs(VelocityX);
+                VelocityX = -Math.Abs(VelocityX);
 
+                VelocityY = -Math.Abs(VelocityY);
+            }
+            if (BallHitBox.IntersectsWith(getPaddleHitBoxRight()))
+            {
+                VelocityX = Math.Abs(VelocityX);
+                
                 VelocityY = -Math.Abs(VelocityY);
             }
         }
@@ -106,23 +110,32 @@ namespace BreakoutProj
 
         public void GoFaster()
         {
-            if (VelocityY > 0)
-                VelocityY++;
-            else
-                VelocityY--;
+            if (VelocityY < 20)
+            {
+                if (VelocityY > 0)
+                    VelocityY++;
+                else
+                    VelocityY--;
+            }
         }
 
         public void GoFasterHarder()
         {
-            if (VelocityX > 0)
-                VelocityX++;
-            else
-                VelocityX--;
-            
-            if (VelocityY > 0)
-                VelocityY++;
-            else
-                VelocityY--;
+            if (VelocityX < 20)
+            {
+                if (VelocityX > 0)
+                    VelocityX++;
+                else
+                    VelocityX--;
+            }
+
+            if (VelocityY < 20)
+            {
+                if (VelocityY > 0)
+                    VelocityY++;
+                else
+                    VelocityY--;
+            }
         }
 
         public void SlowDown(bool isHalfway)
