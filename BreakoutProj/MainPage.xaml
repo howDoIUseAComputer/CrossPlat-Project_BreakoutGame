@@ -42,21 +42,22 @@
 
             <!-- Instructions / game over message -->
             <VerticalStackLayout x:Name="StartLabel"
-                BackgroundColor="CornflowerBlue"
                 ZIndex="10"
                 InputTransparent="True"
-                AbsoluteLayout.LayoutBounds="{Binding StartSceneSize}"
+                AbsoluteLayout.LayoutBounds="0,0,360,360"
                 AbsoluteLayout.LayoutFlags="None" >
                 <Label x:Name="GameTitle"
                        Text="BreakOut!"
                        FontSize="30"
                        TextColor="White"
+                       BackgroundColor="CornflowerBlue"
                        HorizontalTextAlignment="Center"
                        VerticalTextAlignment="Center"/>
                 <Label x:Name="MessageLabel"
                        Text="Tap/Click to start"
                        FontSize="20"
                        TextColor="White"
+                       BackgroundColor="CornflowerBlue"
                        HorizontalTextAlignment="Center"
                        VerticalTextAlignment="Center"/>
             </VerticalStackLayout>
