@@ -5,19 +5,20 @@
              Title=""
              BackgroundColor="CornflowerBlue">
 
-    <VerticalStackLayout x:Name="TheLayout"
-                        Padding="10"
+    <VerticalStackLayout Padding="10"
                          Spacing="10"
                          HorizontalOptions="Center">
         
         <Label x:Name="ScoreLabel"
                Text="Score: 0"
                FontSize="20"
-               HorizontalOptions="Center" />
+               HorizontalOptions="Center"
+               IsVisible="False"/>
         
         <HorizontalStackLayout x:Name="TimeAndHighScore"
                                Spacing="10"
-                               HorizontalOptions="Center">
+                               HorizontalOptions="Center"
+                               IsVisible="False">
             <Label x:Name="TimeSpent"
                    Text="Time: 0"
                    FontSize="10"
@@ -43,9 +44,7 @@
             <!-- Instructions / game over message -->
             <VerticalStackLayout x:Name="StartLabel"
                 ZIndex="10"
-                InputTransparent="True"
-                AbsoluteLayout.LayoutBounds="0,0,360,360"
-                AbsoluteLayout.LayoutFlags="None" >
+                InputTransparent="True">
                 <Label x:Name="GameTitle"
                        Text="BreakOut!"
                        FontSize="30"
@@ -59,7 +58,91 @@
                        TextColor="White"
                        BackgroundColor="CornflowerBlue"
                        HorizontalTextAlignment="Center"
+                       VerticalTextAlignment="Center"
+                       IsVisible="False"/>
+                <Label x:Name="LevelTimings"
+                       Text="Level 1: 999 seconds
+                       Level 2: 999 seconds
+                       Level 3: 999 seconds"
+                       FontSize="10"
+                       TextColor="White"
+                       BackgroundColor="CornflowerBlue"
+                       HorizontalTextAlignment="Center"
                        VerticalTextAlignment="Center"/>
+                
+                <!-- Level Select -->
+                <Label/>
+                <Label x:Name="LevelSelect1"
+                       Text="Level 1"
+                       FontSize="15"
+                       BackgroundColor="DarkSlateBlue"
+                       HorizontalOptions="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="LevelButton_Clicked" />
+                    </Label.GestureRecognizers>
+                </Label>
+                <Label x:Name="LevelSelect2"
+                       Text="Level 2"
+                       FontSize="15"
+                       BackgroundColor="DarkSlateGray"
+                       HorizontalOptions="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="LevelButton_Clicked" />
+                    </Label.GestureRecognizers>
+                </Label>
+                <Label x:Name="LevelSelect3"
+                       Text="Level 3"
+                       FontSize="15"
+                       BackgroundColor="DarkSlateGray"
+                       HorizontalOptions="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="LevelButton_Clicked" />
+                    </Label.GestureRecognizers>
+                </Label>
+                <Label/>
+                <Label x:Name="Settings"
+                       Text="Settings"
+                       FontSize="15"
+                       BackgroundColor="DimGray"
+                       HorizontalOptions="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="Settings_Clicked" />
+                    </Label.GestureRecognizers>
+                </Label>
+            
+                <!-- Settings sub-menu -->
+                <VerticalStackLayout x:Name="SettingsMenu"
+                                     ZIndex="10"
+                                     InputTransparent="True"
+                                     IsVisible="False">
+                    <Label x:Name="Settings1"
+                           Text="Disable Sound"
+                           FontSize="15"
+                           BackgroundColor="DimGray"
+                           HorizontalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="Settings_Clicked" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <Label x:Name="Settings2"
+                           Text="Reset Data"
+                           FontSize="15"
+                           BackgroundColor="DimGray"
+                           HorizontalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="Settings_Clicked" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <Label x:Name="SettingsExit"
+                           Text="Exit"
+                           FontSize="15"
+                           BackgroundColor="DimGray"
+                           HorizontalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="Settings_Clicked" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </VerticalStackLayout>
             </VerticalStackLayout>
         </AbsoluteLayout>
     </VerticalStackLayout>
