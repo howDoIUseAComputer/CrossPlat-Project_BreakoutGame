@@ -53,8 +53,7 @@
 
             <!-- Instructions / game over message -->
             <VerticalStackLayout x:Name="StartLabel"
-                ZIndex="10"
-                InputTransparent="True">
+                ZIndex="10">
                 <Label x:Name="GameTitle"
                        Text="BreakOut!"
                        FontSize="30"
@@ -123,7 +122,6 @@
                 <!-- Settings sub-menu -->
                 <VerticalStackLayout x:Name="SettingsMenu"
                                      ZIndex="10"
-                                     InputTransparent="True"
                                      IsVisible="False">
                     <Label x:Name="Settings1"
                            Text="Disable Sound"
