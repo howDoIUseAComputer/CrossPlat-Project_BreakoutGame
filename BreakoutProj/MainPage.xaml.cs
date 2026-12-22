@@ -425,7 +425,7 @@ namespace BreakoutProj
             else if (sender == Settings1)
             {
                 _isSoundEnabled = !_isSoundEnabled;
-                Settings1.Text = _isSoundEnabled ? "Sound Enabled" : "Sound Disabled";
+                Settings1.Text = _isSoundEnabled ? "Enable Sound" : "Disable Sound";
                 Preferences.Default.Set("Sound", _isSoundEnabled);
             }
             else if (sender == Settings2)
