@@ -405,12 +405,21 @@ namespace BreakoutProj
             else if (sender == Settings1)
             {
                 if (_isSoundEnabled)
+                {
+                    PaddleSound?.Dispose();
+
                     Settings1.Text = "Enable Sound";
+                }
                 else
+                {
+                    SetupPaddleSound();
+
                     Settings1.Text = "Disable Sound";
+                }
 
                 _isSoundEnabled = !_isSoundEnabled;
                 Preferences.Default.Set("Sound", _isSoundEnabled);
+
 
             }
             else if (sender == Settings2)
