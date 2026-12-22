@@ -425,6 +425,7 @@ namespace BreakoutProj
             else if (sender == Settings1)
             {
                 Settings1.Text = _isSoundEnabled ? "Enable Sound" : "Disable Sound";
+                
                 _isSoundEnabled = !_isSoundEnabled;
                 Preferences.Default.Set("Sound", _isSoundEnabled);
             }
@@ -449,6 +450,7 @@ namespace BreakoutProj
                     _bestScore3 = Preferences.Default.Get("HighScore3", 999);
 
                     _levelUnlocked = Preferences.Default.Get("LevelUnlocked", 1);
+                    _isSoundEnabled = Preferences.Default.Get("Sound", true);
                     Settings2.Text = "Data Deleted!";
                 }
             }
