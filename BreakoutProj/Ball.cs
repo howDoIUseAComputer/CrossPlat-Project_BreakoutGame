@@ -8,8 +8,8 @@ namespace BreakoutProj
         double gameAreaHeight,
         Func<Rect> getPaddleHitBoxLeft,
         Func<Rect> getPaddleHitBoxRight,
-        Func<int> ballMiss,
-        IAudioPlayer? paddleSound)
+        Action ballMiss,
+        Action playPaddleBonk)
     {
         private double BallX { get; set; } = ballX;
         private double BallY { get; set; } = ballY;
@@ -89,7 +89,7 @@ namespace BreakoutProj
 
                 VelocityY = -Math.Abs(VelocityY);
 
-                paddleSound?.Play();
+                playPaddleBonk();
             }
             if (BallHitBox.IntersectsWith(getPaddleHitBoxRight()))
             {
@@ -97,7 +97,7 @@ namespace BreakoutProj
                 
                 VelocityY = -Math.Abs(VelocityY);
 
-                paddleSound?.Play();
+                playPaddleBonk();
             }
         }
 
