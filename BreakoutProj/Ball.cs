@@ -7,6 +7,7 @@ namespace BreakoutProj
         double gameAreaWidth,
         double gameAreaHeight,
         Func<Rect> getPaddleHitBoxLeft,
+        Func<Rect> getPaddleHitBoxMiddle,
         Func<Rect> getPaddleHitBoxRight,
         Action ballMiss,
         Action playPaddleBonk)
@@ -85,7 +86,16 @@ namespace BreakoutProj
             // Collision with Paddle
             if (BallHitBox.IntersectsWith(getPaddleHitBoxLeft()))
             {
-                VelocityX = -Math.Abs(VelocityX);
+                // If the ball is moving above a velocity of 1, just change direction, otherwise, also add 1 to velocity
+                VelocityX = Math.Abs(VelocityX) >= 1 ? -Math.Abs(VelocityX) : -(Math.Abs(VelocityX) + 1);
+
+                VelocityY = -Math.Abs(VelocityY);
+
+                playPaddleBonk();
+            }
+            if(BallHitBox.IntersectsWith(getPaddleHitBoxMiddle()))
+            {
+                VelocityX = VelocityX > 0 ? Math.Abs(VelocityX)-1 : -(Math.Abs(VelocityX)-1);
 
                 VelocityY = -Math.Abs(VelocityY);
 
@@ -93,8 +103,9 @@ namespace BreakoutProj
             }
             if (BallHitBox.IntersectsWith(getPaddleHitBoxRight()))
             {
-                VelocityX = Math.Abs(VelocityX);
-                
+                // If the ball is moving above a velocity of 1, just change direction, otherwise, also add 1 to velocity
+                VelocityX = Math.Abs(VelocityX) >= 1 ? Math.Abs(VelocityX) : Math.Abs(VelocityX) + 1;
+
                 VelocityY = -Math.Abs(VelocityY);
 
                 playPaddleBonk();

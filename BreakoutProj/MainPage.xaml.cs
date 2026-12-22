@@ -62,6 +62,7 @@ namespace BreakoutProj
                 GameArea.WidthRequest,
                 GameArea.HeightRequest,
                 Paddle.GetPaddleHitBoxLeft,
+                Paddle.GetPaddleHitBoxMiddle,
                 Paddle.GetPaddleHitBoxRight,
                 BallMiss,
                 PlayPaddleBonk
