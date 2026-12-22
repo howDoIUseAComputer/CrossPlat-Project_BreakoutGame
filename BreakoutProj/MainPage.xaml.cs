@@ -181,12 +181,28 @@ namespace BreakoutProj
                             BlocksToRemove.Add(block);
                             break;
                         case 1:
+                            if(Blocks[Blocks.IndexOf(block) + 1].X - BlockXOffset == block.X)
+                            {
+                                GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Visual);
+                                GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Overlay);
+                            }
+
+                            if(Blocks[Blocks.IndexOf(block) - 1].X + BlockXOffset == block.X)
+                            {
+                                GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Visual);
+                                GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Overlay);
+                            }
+
                             GameArea.Remove(block.Visual);
+                            GameArea.Remove(block.Overlay);
+
+                            BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) + 1]);
+                            BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - 1]);
                             BlocksToRemove.Add(block);
                             // TODO: Make it so blocks around this block are also removed
                             break;
                         case 2:
-                            block.changeBlockType(0);
+                            block.blockType = 0;
                             break;
                     }
 
@@ -262,6 +278,11 @@ namespace BreakoutProj
             {
                 Blocks.Add(block);
                 GameArea.Children.Add(block.Visual);
+                if(block.blockType == 5)
+                {
+                    block.Overlay.Source = "explosive_icon.png";
+                    GameArea.Children.Add(block.Overlay);
+                }
             }
             BlocksToAdd.Clear();
 
@@ -368,11 +389,13 @@ namespace BreakoutProj
             foreach (var block in Blocks)
             {
                 AbsoluteLayout.SetLayoutBounds(block.Visual, block.Bounds);
+                AbsoluteLayout.SetLayoutBounds(block.Overlay, block.Bounds);
             }
         }
 
         private void makeBlocks(List<Block> Blocks, int level)
         {
+            // TODO: Add functionality for levels, add explosive and strong blocks
             for (int i = 0; i < 4; i++)
             {
                 for (int j = 0; j < BlockColumnAmount; j++)
@@ -408,7 +431,18 @@ namespace BreakoutProj
             }
 
             foreach (var block in Blocks)
+            {
                 GameArea.Children.Add(block.Visual);
+
+                if(_level < 3)
+                {
+                    if (block.blockType == 5)
+                    {
+                        block.Overlay.Source = "explosive_icon.png";
+                        GameArea.Children.Add(block.Overlay);
+                    }
+                }
+            }
             UpdateBlockVisual();
         }
 
