@@ -5,22 +5,22 @@ namespace BreakoutProj
 
     public partial class MainPage : ContentPage
     {
-        private bool _gamePlaying, _isGameOver, _isGameWin, _levelSelected, _isSoundEnabled, _isPaused, _confirmReset = false;
+        private bool _gamePlaying, _isGameOver, _isGameWin, _levelSelected, _isSoundEnabled, _isPaused, _confirmReset;
 
-        private int _points, _timeSpent, _bestScore1, _bestScore2, _bestScore3, _strikes = 0, _level = 1, _levelUnlocked;
+        private int _points, _timeSpent, _bestScore1, _bestScore2, _bestScore3, _strikes, _level = 1, _levelUnlocked;
         private int BlockColumnAmount { get; }
         private const int PointerOffset = 100, BlockXOffset = 36, BlockYOffset = 16;
 
         private IDispatcherTimer GameTimer { get; } // created in MainPage()
         private IDispatcherTimer GameSpent { get; } // For measuring the time in seconds
-        private IAudioPlayer? PaddleSound;
+        private IAudioPlayer? _paddleSound;
         private Paddle Paddle { get; }
         private Ball Ball { get; }
         private List<Block> Blocks { get; }
         private List<Block> BlocksToRemove { get; }
         private List<Block> BlocksToAdd { get; }
 
-        public Rect StartSceneSize { get; set; }
+        private Rect StartSceneSize { get; }
 
         public MainPage()
         {
@@ -54,7 +54,7 @@ namespace BreakoutProj
             Paddle = new Paddle(160, GameArea.HeightRequest - 64);
             GameArea.Children.Add(Paddle.Visual);
             UpdatePaddleVisual();
-            SetupPaddleSound();
+            _ = SetupPaddleSound();
 
             // Make ball
             Ball = new Ball(GameArea.WidthRequest / 2,
@@ -64,7 +64,7 @@ namespace BreakoutProj
                 Paddle.GetPaddleHitBoxLeft,
                 Paddle.GetPaddleHitBoxRight,
                 BallMiss,
-                PaddleSound
+                _paddleSound
                 );
             GameArea.Children.Add(Ball.BallVisual);
             GameArea.Children.Add(Ball.BallShadingVisual);
@@ -350,9 +350,9 @@ namespace BreakoutProj
             }
         }
 
-        private async void SetupPaddleSound()
+        private async Task SetupPaddleSound()
         {
-            PaddleSound = AudioManager.Current.CreatePlayer(await FileSystem.OpenAppPackageFileAsync("bonk.mp3"));
+            _paddleSound = AudioManager.Current.CreatePlayer(await FileSystem.OpenAppPackageFileAsync("bonk.mp3"));
         }
 
         private void UpdatePaddleVisual()
@@ -390,7 +390,7 @@ namespace BreakoutProj
             return 0;
         }
 
-        private void Settings_Clicked(object sender, EventArgs e)
+        private async void Settings_Clicked(object? sender, TappedEventArgs tappedEventArgs)
         {
             if (sender == Settings)
             {
@@ -407,13 +407,13 @@ namespace BreakoutProj
             {
                 if (_isSoundEnabled)
                 {
-                    PaddleSound?.Dispose();
+                    _paddleSound?.Dispose();
 
                     Settings1.Text = "Enable Sound";
                 }
                 else
                 {
-                    SetupPaddleSound();
+                    await SetupPaddleSound();
 
                     Settings1.Text = "Disable Sound";
                 }
