@@ -288,11 +288,25 @@ namespace BreakoutProj
 
         private void RestartGame()
         {
-            if (_timeSpent < _bestScore1 && _points == BlockColumnAmount * 4)
+            if (_timeSpent < _bestScore1 && _level == 1 && _points == BlockColumnAmount * 4)
             {
                 _bestScore1 = _timeSpent;
                 Preferences.Default.Set("HighScore1", _bestScore1);
                 HighestScore.Text = $"Level 1 Shortest Time: {_bestScore1}";
+            }
+
+            if (_timeSpent < _bestScore2 && _level == 2 && _points == BlockColumnAmount * 4)
+            {
+                _bestScore2 = _timeSpent;
+                Preferences.Default.Set("HighScore2", _bestScore2);
+                HighestScore.Text =  $"Level 2 Shortest Time: {_bestScore2}";
+            }
+
+            if (_timeSpent < _bestScore3 && _level == 3 && _points == BlockColumnAmount * 4)
+            {
+                _bestScore3 = _timeSpent;
+                Preferences.Default.Set("HighScore3", _bestScore3);
+                HighestScore.Text = $"Level 3 Shortest Time: {_bestScore3}";
             }
 
             _points = 0;
@@ -447,7 +461,7 @@ namespace BreakoutProj
                     Settings2.Text = "Data Deleted!";
                 }
             }
-            else
+            else if(sender == SettingsExit)
             {
                 SettingsMenu.IsVisible = false;
                 Settings.IsVisible = true;
