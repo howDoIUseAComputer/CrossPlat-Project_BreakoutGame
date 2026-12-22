@@ -64,7 +64,7 @@ namespace BreakoutProj
                 Paddle.GetPaddleHitBoxLeft,
                 Paddle.GetPaddleHitBoxRight,
                 BallMiss,
-                _paddleSound
+                PlayPaddleBonk
                 );
             GameArea.Children.Add(Ball.BallVisual);
             GameArea.Children.Add(Ball.BallShadingVisual);
@@ -389,7 +389,7 @@ namespace BreakoutProj
             }
         }
 
-        private int BallMiss()
+        private void BallMiss()
         {
             _strikes++;
 
@@ -401,11 +401,15 @@ namespace BreakoutProj
 
             // Total Blocks Calculated by BlockColumnAmount * 4 / 2, thus can be shortened to BlockColumnAmount*2
             Ball.SlowDown(Blocks.Count <= BlockColumnAmount * 2);
-
-            return 0;
         }
 
-        private async void Settings_Clicked(object? sender, TappedEventArgs tappedEventArgs)
+        private void PlayPaddleBonk()
+        {
+            if(_isSoundEnabled)
+                _paddleSound?.Play();
+        }
+
+        private void Settings_Clicked(object? sender, TappedEventArgs tappedEventArgs)
         {
             if (sender == Settings)
             {
@@ -420,23 +424,9 @@ namespace BreakoutProj
             }
             else if (sender == Settings1)
             {
-                if (_isSoundEnabled)
-                {
-                    _paddleSound?.Dispose();
-
-                    Settings1.Text = "Enable Sound";
-                }
-                else
-                {
-                    await SetupPaddleSound();
-
-                    Settings1.Text = "Disable Sound";
-                }
-
                 _isSoundEnabled = !_isSoundEnabled;
+                Settings1.Text = _isSoundEnabled ? "Sound Enabled" : "Sound Disabled";
                 Preferences.Default.Set("Sound", _isSoundEnabled);
-
-
             }
             else if (sender == Settings2)
             {
