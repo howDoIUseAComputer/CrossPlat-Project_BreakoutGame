@@ -360,6 +360,7 @@ namespace BreakoutProj
                         break;
                 }
 
+                Preferences.Default.Set("LevelUnlocked", _levelUnlocked);
                 _isGameWin = false;
             }
         }
