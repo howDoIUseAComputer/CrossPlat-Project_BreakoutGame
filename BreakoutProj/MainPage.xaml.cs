@@ -450,7 +450,6 @@ namespace BreakoutProj
                     _bestScore3 = Preferences.Default.Get("HighScore3", 999);
 
                     _levelUnlocked = Preferences.Default.Get("LevelUnlocked", 1);
-                    _isSoundEnabled = Preferences.Default.Get("Sound", true);
                     Settings2.Text = "Data Deleted!";
                 }
             }
@@ -494,6 +493,7 @@ namespace BreakoutProj
 
             _levelUnlocked = Preferences.Default.Get("LevelUnlocked", 1);
             _isSoundEnabled = Preferences.Default.Get("Sound", true);
+            Settings1.Text = _isSoundEnabled ? "Disable Sound" : "Enable Sound";
 
             HighestScore.Text = $"Level 1 Shortest Time: {_bestScore1} seconds";
 
