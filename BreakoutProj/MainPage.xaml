@@ -8,7 +8,17 @@
     <VerticalStackLayout Padding="10"
                          Spacing="10"
                          HorizontalOptions="Center">
-        
+        <Label x:Name="PauseButton"
+               Text="Pause"
+               FontSize="15"
+               BackgroundColor="DimGray"
+               HorizontalOptions="Start"
+               IsVisible="False">
+            <Label.GestureRecognizers>
+                <TapGestureRecognizer Tapped="PauseButton_Clicked" />
+            </Label.GestureRecognizers>
+        </Label>
+
         <Label x:Name="ScoreLabel"
                Text="Score: 0"
                FontSize="20"

@@ -5,7 +5,7 @@ namespace BreakoutProj
 
     public partial class MainPage : ContentPage
     {
-        private bool _gamePlaying, _isGameOver, _isGameWin, _levelSelected, _isSoundEnabled, _confirmReset = false;
+        private bool _gamePlaying, _isGameOver, _isGameWin, _levelSelected, _isSoundEnabled, _isPaused, _confirmReset = false;
 
         private int _points, _timeSpent, _bestScore1, _bestScore2, _bestScore3, _strikes = 0, _level = 1, _levelUnlocked;
         private int BlockColumnAmount { get; }
@@ -165,12 +165,13 @@ namespace BreakoutProj
             _levelSelected = true;
             MessageLabel.IsVisible = true;
             LevelTimings.IsVisible = false;
+            PauseButton.IsVisible = true;
         }
 
         private void GameArea_Tapped(object sender, TappedEventArgs e)
         {
             // Show the level, then start the game
-            if (!_gamePlaying && _levelSelected)
+            if (!_gamePlaying && _levelSelected && !_isPaused)
             {
                 switch (_level)
                 {
@@ -455,6 +456,26 @@ namespace BreakoutProj
                 LevelSelect3.IsVisible = true;
                 MessageLabel.IsVisible = true;
                 LevelTimings.IsVisible = true;
+            }
+        }
+
+        private void PauseButton_Clicked(object sender, EventArgs e)
+        {
+            if (_gamePlaying)
+            {
+                _isPaused = true;
+                GameTimer.Stop();
+                GameSpent.Stop();
+                PauseButton.Text = "Resume";
+                _gamePlaying = false;
+            }
+            else
+            {
+                _isPaused = false;
+                GameTimer.Start();
+                GameSpent.Start();
+                PauseButton.Text = "Pause";
+                _gamePlaying = true;
             }
         }
 
