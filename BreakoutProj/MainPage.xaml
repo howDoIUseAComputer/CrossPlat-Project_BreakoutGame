@@ -20,7 +20,7 @@
         </Label>
 
         <Label x:Name="ScoreLabel"
-               Text="Score: 0"
+               Text="Blocks Left: 0"
                FontSize="20"
                HorizontalOptions="Center"
                IsVisible="False"/>
