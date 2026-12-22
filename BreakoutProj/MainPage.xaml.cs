@@ -71,46 +71,10 @@ namespace BreakoutProj
             GameArea.Children.Add(Ball.BallShadingVisual);
             UpdateBallVisual();
 
-            // Make blocks
+            // Setup blocks (blocks will be made on level select)
             Blocks = new List<Block>();
             BlocksToRemove = new List<Block>();
             BlocksToAdd = new List<Block>();
-            for (int i = 0; i < 4; i++)
-            {
-                for (int j = 0; j < BlockColumnAmount; j++)
-                {
-                    switch (i)
-                    {
-                        case 0:
-                            Blocks.Add(new Block(0 + j * BlockXOffset,
-                                8 + i * BlockYOffset,
-                                "Block0.png",
-                                Ball.GetBallHitBox));
-                            break;
-                        case 1:
-                            Blocks.Add(new Block(0 + j * BlockXOffset,
-                                8 + i * BlockYOffset,
-                                "Block1.png",
-                                Ball.GetBallHitBox));
-                            break;
-                        case 2:
-                            Blocks.Add(new Block(0 + j * BlockXOffset,
-                                8 + i * BlockYOffset,
-                                "Block2.png",
-                                Ball.GetBallHitBox));
-                            break;
-                        case 3:
-                            Blocks.Add(new Block(0 + j * BlockXOffset,
-                                8 + i * BlockYOffset,
-                                "Block3.png",
-                                Ball.GetBallHitBox));
-                            break;
-                    }
-                }
-            }
-            foreach (var block in Blocks)
-                GameArea.Children.Add(block.Visual);
-            UpdateBlockVisual();
 
             // Make timer
             GameTimer = Dispatcher.CreateTimer();
@@ -167,6 +131,8 @@ namespace BreakoutProj
             MessageLabel.IsVisible = true;
             LevelTimings.IsVisible = false;
             PauseButton.IsVisible = true;
+
+            makeBlocks(Blocks, _level);
         }
 
         private void GameArea_Tapped(object sender, TappedEventArgs e)
@@ -207,10 +173,25 @@ namespace BreakoutProj
                 if (block.IsColliding())
                 {
                     Ball.BounceNow();
-                    GameArea.Remove(block.Visual);
-                    BlocksToRemove.Add(block);
+
+                    switch(block.blockType)
+                    {
+                        case 0:
+                            GameArea.Remove(block.Visual);
+                            BlocksToRemove.Add(block);
+                            break;
+                        case 1:
+                            GameArea.Remove(block.Visual);
+                            BlocksToRemove.Add(block);
+                            // TODO: Make it so blocks around this block are also removed
+                            break;
+                        case 2:
+                            block.changeBlockType(0);
+                            break;
+                    }
 
                     _points++;
+                    // TODO: Change this to properly work with "Strong" blocks
                     ScoreLabel.Text = $"Blocks Left: {BlockColumnAmount * 4 - _points}";
 
                     if (_points >= 6)
@@ -388,6 +369,47 @@ namespace BreakoutProj
             {
                 AbsoluteLayout.SetLayoutBounds(block.Visual, block.Bounds);
             }
+        }
+
+        private void makeBlocks(List<Block> Blocks, int level)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                for (int j = 0; j < BlockColumnAmount; j++)
+                {
+                    switch (i)
+                    {
+                        case 0:
+                            Blocks.Add(new Block(0 + j * BlockXOffset,
+                                8 + i * BlockYOffset,
+                                "Block0.png",
+                                Ball.GetBallHitBox));
+                            break;
+                        case 1:
+                            Blocks.Add(new Block(0 + j * BlockXOffset,
+                                8 + i * BlockYOffset,
+                                "Block1.png",
+                                Ball.GetBallHitBox));
+                            break;
+                        case 2:
+                            Blocks.Add(new Block(0 + j * BlockXOffset,
+                                8 + i * BlockYOffset,
+                                "Block2.png",
+                                Ball.GetBallHitBox));
+                            break;
+                        case 3:
+                            Blocks.Add(new Block(0 + j * BlockXOffset,
+                                8 + i * BlockYOffset,
+                                "Block3.png",
+                                Ball.GetBallHitBox));
+                            break;
+                    }
+                }
+            }
+
+            foreach (var block in Blocks)
+                GameArea.Children.Add(block.Visual);
+            UpdateBlockVisual();
         }
 
         private void BallMiss()
