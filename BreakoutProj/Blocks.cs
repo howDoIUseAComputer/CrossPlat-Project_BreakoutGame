@@ -32,7 +32,7 @@ public class Block(double x,
     public Rect Bounds => new (X, Y, Width, Height);
     private Rect BlockHitBox => new (X, Y, Width, Height);
 
-    public int blockType = rand.Next(0, 8); // 0 -> 4 = normal, 5 = explosive (kinda), 6 -> 8 = Strong
+    public int blockType = rand.Next(0, 8); // 0 -> 5 = normal, 6 = explosive (kinda), 7 -> 8 = Strong
 
     public bool IsColliding()
     {

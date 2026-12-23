@@ -177,31 +177,46 @@ namespace BreakoutProj
                     switch(block.blockType)
                     {
                         case 0:
+                        case 1:
+                        case 2:
+                        case 3:
+                        case 4:
+                        case 5:
                             GameArea.Remove(block.Visual);
                             BlocksToRemove.Add(block);
                             break;
-                        case 1:
+                        case 6:
                             if(Blocks[Blocks.IndexOf(block) + 1].X - BlockXOffset == block.X)
                             {
                                 GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Visual);
                                 GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Overlay);
+
+                                BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) + 1]);
                             }
 
                             if(Blocks[Blocks.IndexOf(block) - 1].X + BlockXOffset == block.X)
                             {
                                 GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Visual);
                                 GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Overlay);
+
+                                BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - 1]);
+                            }
+
+                            if (Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Y + BlockYOffset == block.Y)
+                            {
+                                GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Visual);
+                                GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Overlay);
+                                BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - BlockColumnAmount]);
                             }
 
                             GameArea.Remove(block.Visual);
                             GameArea.Remove(block.Overlay);
 
-                            BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) + 1]);
-                            BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - 1]);
                             BlocksToRemove.Add(block);
                             // TODO: Make it so blocks around this block are also removed
                             break;
-                        case 2:
+                        case 7:
+                        case 8:
                             block.blockType = 0;
                             break;
                     }
@@ -436,7 +451,7 @@ namespace BreakoutProj
 
                 if(_level < 3)
                 {
-                    if (block.blockType == 5)
+                    if (block.blockType == 6)
                     {
                         block.Overlay.Source = "explosive_icon.png";
                         GameArea.Children.Add(block.Overlay);
