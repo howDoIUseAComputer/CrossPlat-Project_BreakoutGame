@@ -32,16 +32,15 @@ public class Block(double x,
     public Rect Bounds => new (X, Y, Width, Height);
     private Rect BlockHitBox => new (X, Y, Width, Height);
 
-    public int blockType = rand.Next(0, 8); // 0 -> 5 = normal, 6 = explosive (kinda), 7 -> 8 = Strong
+    public int BlockType = rand.Next(0, 8); // 0 -> 5 = normal, 6 = explosive (kinda), 7 -> 8 = Strong
 
     public bool IsColliding()
     {
         return BlockHitBox.IntersectsWith(getBallHitBox());
     }
-
-    // TODO: Make another sprite for a "Strong" block type and "Explosive" block type (use overlayed image)
-    public void randomizeBlockType()
+    
+    public void RandomizeBlockType()
     {
-        blockType = rand.Next(0, 8);
+        BlockType = rand.Next(0, 8);
     }
 }
