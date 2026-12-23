@@ -141,6 +141,17 @@
                             <TapGestureRecognizer Tapped="Settings_Clicked" />
                         </Label.GestureRecognizers>
                     </Label>
+                    <Picker x:Name="Settings3"
+                            Title="Select Ball Colour"
+                            FontSize="15"
+                            BackgroundColor="DimGray"
+                            HorizontalOptions="Center">
+                        <Picker.Items>
+                            <x:String>Red</x:String>
+                            <x:String>Green</x:String>
+                            <x:String>Blue</x:String>
+                        </Picker.Items>
+                    </Picker>
                     <Label x:Name="SettingsExit"
                            Text="Exit"
                            FontSize="15"
