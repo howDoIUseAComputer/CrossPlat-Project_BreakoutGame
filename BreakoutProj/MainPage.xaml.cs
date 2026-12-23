@@ -108,7 +108,7 @@ namespace BreakoutProj
             }
         }
 
-        private async void LevelButton_Clicked(object sender, TappedEventArgs e)
+        private void LevelButton_Clicked(object sender, TappedEventArgs e)
         {
             if (sender == LevelSelect1)
             {
@@ -138,7 +138,7 @@ namespace BreakoutProj
             LevelTimings.IsVisible = false;
             PauseButton.IsVisible = true;
 
-            makeBlocks(Blocks, _level);
+            MakeBlocks(Blocks, _level);
         }
 
         private void GameArea_Tapped(object sender, TappedEventArgs e)
@@ -180,7 +180,7 @@ namespace BreakoutProj
                 {
                     Ball.BounceNow();
 
-                    switch(block.blockType)
+                    switch(block.BlockType)
                     {
                         case 0:
                         case 1:
@@ -189,7 +189,8 @@ namespace BreakoutProj
                         case 4:
                         case 5:
                             GameArea.Remove(block.Visual);
-                            BlocksToRemove.Add(block);
+                            if(!BlocksToRemove.Contains(block))
+                                BlocksToRemove.Add(block);
                             _points++;
                             break;
                         case 6:
@@ -201,7 +202,8 @@ namespace BreakoutProj
                                     GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Visual);
                                     GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Overlay);
 
-                                    BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) + 1]);
+                                    if(!BlocksToRemove.Contains(Blocks[Blocks.IndexOf(block) + 1]))
+                                        BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) + 1]);
 
                                     _points++;
                                 }
@@ -215,13 +217,14 @@ namespace BreakoutProj
                                     GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Visual);
                                     GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Overlay);
 
-                                    BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - 1]);
+                                    if(!BlocksToRemove.Contains(Blocks[Blocks.IndexOf(block) - 1]))
+                                        BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - 1]);
 
                                     _points++;
                                 }
                             }
 
-                            // check up     TODO: fix
+                            // check up
                             if (Blocks.IndexOf(block) > BlockColumnAmount)
                             {
                                 if (Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Y + BlockYOffset == block.Y && Blocks[Blocks.IndexOf(block) - BlockColumnAmount].X == block.X)
@@ -229,7 +232,8 @@ namespace BreakoutProj
                                     GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Visual);
                                     GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Overlay);
 
-                                    BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - BlockColumnAmount]);
+                                    if(!BlocksToRemove.Contains(Blocks[Blocks.IndexOf(block) - BlockColumnAmount]))
+                                        BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - BlockColumnAmount]);
 
                                     _points++;
                                 }
@@ -242,12 +246,12 @@ namespace BreakoutProj
                             break;
                         case 7:
                         case 8:
-                            block.blockType = 0;
+                            block.BlockType = 0;
                             GameArea.Remove(block.Overlay);
                             break;
                     }
 
-                    ScoreLabel.Text = $"Blocks Left: {Blocks.Count}";
+                    ScoreLabel.Text = $"Blocks Left: {Blocks.Count-1}";
 
                     if (_points >= 6)
                     {
@@ -316,18 +320,10 @@ namespace BreakoutProj
             foreach (var block in BlocksToAdd)
             {
                 Blocks.Add(block);
-                if(block != null)
-                    GameArea.Children.Add(block.Visual);
-                if(block.blockType == 6)
-                {
-                    block.Overlay.Source = "explosive_icon.png";
-                    GameArea.Children.Add(block.Overlay);
-                }
-                else if(block.blockType >= 7)
-                {
-                    block.Overlay.Source = "reinforced_icon.png";
-                    GameArea.Children.Add(block.Overlay);
-                }
+                GameArea.Children.Add(block.Visual);
+                
+                block.RandomizeBlockType();
+                AssignBlockIcon(block, _level);
             }
             BlocksToAdd.Clear();
 
@@ -366,6 +362,7 @@ namespace BreakoutProj
             Ball.RestartBallPos();
             Paddle.RestartPaddlePos();
 
+            // On failure
             if (_isGameOver)
             {
                 _strikes = 0;
@@ -386,6 +383,7 @@ namespace BreakoutProj
 
                 _isGameOver = false;
             }
+            // On success
             else if (_isGameWin)
             {
                 _strikes = 0;
@@ -438,9 +436,8 @@ namespace BreakoutProj
             }
         }
 
-        private void makeBlocks(List<Block> Blocks, int level)
+        private void MakeBlocks(List<Block> blocksItem, int level)
         {
-            // TODO: Add functionality for levels, add explosive and strong blocks
             for (int i = 0; i < 4; i++)
             {
                 for (int j = 0; j < BlockColumnAmount; j++)
@@ -448,25 +445,25 @@ namespace BreakoutProj
                     switch (i)
                     {
                         case 0:
-                            Blocks.Add(new Block(j * BlockXOffset,
+                            blocksItem.Add(new Block(j * BlockXOffset,
                                 8 + i * BlockYOffset,
                                 "Block0.png",
                                 Ball.GetBallHitBox));
                             break;
                         case 1:
-                            Blocks.Add(new Block(j * BlockXOffset,
+                            blocksItem.Add(new Block(j * BlockXOffset,
                                 8 + i * BlockYOffset,
                                 "Block1.png",
                                 Ball.GetBallHitBox));
                             break;
                         case 2:
-                            Blocks.Add(new Block(j * BlockXOffset,
+                            blocksItem.Add(new Block(j * BlockXOffset,
                                 8 + i * BlockYOffset,
                                 "Block2.png",
                                 Ball.GetBallHitBox));
                             break;
                         case 3:
-                            Blocks.Add(new Block(j * BlockXOffset,
+                            blocksItem.Add(new Block(j * BlockXOffset,
                                 8 + i * BlockYOffset,
                                 "Block3.png",
                                 Ball.GetBallHitBox));
@@ -475,25 +472,33 @@ namespace BreakoutProj
                 }
             }
 
-            foreach (var block in Blocks)
+            foreach (var block in blocksItem)
             {
                 GameArea.Children.Add(block.Visual);
-
-                if(_level < 3)
-                {
-                    if (block.blockType == 6)
-                    {
-                        block.Overlay.Source = "explosive_icon.png";
-                        GameArea.Children.Add(block.Overlay);
-                    }
-                    else if (block.blockType >= 7)
-                    {
-                        block.Overlay.Source = "reinforced_icon.png";
-                        GameArea.Children.Add(block.Overlay);
-                    }
-                }
+                
+                AssignBlockIcon(block, _level);
             }
             UpdateBlockVisual();
+        }
+
+        private void AssignBlockIcon(Block block, int level)
+        {
+            switch (block.BlockType, level)
+            {
+                case (6, 1):
+                case (6, 2):
+                    block.Overlay.Source = "explosive_icon.png";
+                    GameArea.Children.Add(block.Overlay);
+                    break;
+                        
+                case (7, 2):
+                case (7, 3):
+                case (8, 2):
+                case (8, 3):
+                    block.Overlay.Source = "reinforced_icon.png";
+                    GameArea.Children.Add(block.Overlay);
+                    break;
+            }
         }
 
         private void BallMiss()
