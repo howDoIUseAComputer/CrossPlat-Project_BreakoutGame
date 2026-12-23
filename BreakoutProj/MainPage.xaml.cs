@@ -184,6 +184,7 @@ namespace BreakoutProj
                         case 5:
                             GameArea.Remove(block.Visual);
                             BlocksToRemove.Add(block);
+                            _points++;
                             break;
                         case 6:
                             if(Blocks[Blocks.IndexOf(block) + 1].X - BlockXOffset == block.X)
@@ -192,6 +193,8 @@ namespace BreakoutProj
                                 GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Overlay);
 
                                 BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) + 1]);
+
+                                _points++;
                             }
 
                             if(Blocks[Blocks.IndexOf(block) - 1].X + BlockXOffset == block.X)
@@ -200,20 +203,24 @@ namespace BreakoutProj
                                 GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Overlay);
 
                                 BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - 1]);
+
+                                _points++;
                             }
 
                             if (Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Y + BlockYOffset == block.Y)
                             {
                                 GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Visual);
                                 GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Overlay);
+
                                 BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - BlockColumnAmount]);
+
+                                _points++;
                             }
 
                             GameArea.Remove(block.Visual);
                             GameArea.Remove(block.Overlay);
 
                             BlocksToRemove.Add(block);
-                            // TODO: Make it so blocks around this block are also removed
                             break;
                         case 7:
                         case 8:
@@ -221,8 +228,6 @@ namespace BreakoutProj
                             break;
                     }
 
-                    _points++;
-                    // TODO: Change this to properly work with "Strong" blocks
                     ScoreLabel.Text = $"Blocks Left: {BlockColumnAmount * 4 - _points}";
 
                     if (_points >= 6)
