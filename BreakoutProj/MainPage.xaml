@@ -141,8 +141,11 @@
                             <TapGestureRecognizer Tapped="Settings_Clicked" />
                         </Label.GestureRecognizers>
                     </Label>
+                    <Label Text="Ball Colour"
+                           FontSize="15"
+                           BackgroundColor="DimGray"
+                           HorizontalOptions="Center"/>
                     <Picker x:Name="Settings3"
-                            Title="Select Ball Colour"
                             FontSize="15"
                             BackgroundColor="DimGray"
                             HorizontalOptions="Center">
