@@ -187,6 +187,7 @@ namespace BreakoutProj
                             _points++;
                             break;
                         case 6:
+                            // check right
                             if(Blocks[Blocks.IndexOf(block) + 1].X - BlockXOffset == block.X)
                             {
                                 GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Visual);
@@ -197,6 +198,7 @@ namespace BreakoutProj
                                 _points++;
                             }
 
+                            // check left
                             if(Blocks[Blocks.IndexOf(block) - 1].X + BlockXOffset == block.X)
                             {
                                 GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Visual);
@@ -207,9 +209,10 @@ namespace BreakoutProj
                                 _points++;
                             }
 
-                            if (Blocks.IndexOf(block) - BlockColumnAmount > 0)
+                            // check up     TODO: fix
+                            if (Blocks.IndexOf(block) > BlockColumnAmount)
                             {
-                                if (Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Y + BlockYOffset == block.Y)
+                                if (Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Y + BlockYOffset == block.Y && Blocks[Blocks.IndexOf(block) - BlockColumnAmount].X == block.X)
                                 {
                                     GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Visual);
                                     GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Overlay);
@@ -336,7 +339,7 @@ namespace BreakoutProj
             }
 
             _points = 0;
-            ScoreLabel.Text = $"Score: 0";
+            ScoreLabel.Text = $"Blocks left: 0";
             _gamePlaying = false;
             GameTimer.Stop();
             GameSpent.Stop();
@@ -426,25 +429,25 @@ namespace BreakoutProj
                     switch (i)
                     {
                         case 0:
-                            Blocks.Add(new Block(0 + j * BlockXOffset,
+                            Blocks.Add(new Block(j * BlockXOffset,
                                 8 + i * BlockYOffset,
                                 "Block0.png",
                                 Ball.GetBallHitBox));
                             break;
                         case 1:
-                            Blocks.Add(new Block(0 + j * BlockXOffset,
+                            Blocks.Add(new Block(j * BlockXOffset,
                                 8 + i * BlockYOffset,
                                 "Block1.png",
                                 Ball.GetBallHitBox));
                             break;
                         case 2:
-                            Blocks.Add(new Block(0 + j * BlockXOffset,
+                            Blocks.Add(new Block(j * BlockXOffset,
                                 8 + i * BlockYOffset,
                                 "Block2.png",
                                 Ball.GetBallHitBox));
                             break;
                         case 3:
-                            Blocks.Add(new Block(0 + j * BlockXOffset,
+                            Blocks.Add(new Block(j * BlockXOffset,
                                 8 + i * BlockYOffset,
                                 "Block3.png",
                                 Ball.GetBallHitBox));
