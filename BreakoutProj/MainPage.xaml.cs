@@ -194,25 +194,31 @@ namespace BreakoutProj
                             break;
                         case 6:
                             // check right
-                            if(Blocks[Blocks.IndexOf(block) + 1].X - BlockXOffset == block.X)
+                            if (Blocks.IndexOf(block) + 1 < Blocks.Count)
                             {
-                                GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Visual);
-                                GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Overlay);
+                                if (Blocks[Blocks.IndexOf(block) + 1].X - BlockXOffset == block.X)
+                                {
+                                    GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Visual);
+                                    GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Overlay);
 
-                                BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) + 1]);
+                                    BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) + 1]);
 
-                                _points++;
+                                    _points++;
+                                }
                             }
 
                             // check left
-                            if(Blocks[Blocks.IndexOf(block) - 1].X + BlockXOffset == block.X)
+                            if (Blocks.IndexOf(block) - 1 > 0)
                             {
-                                GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Visual);
-                                GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Overlay);
+                                if (Blocks[Blocks.IndexOf(block) - 1].X + BlockXOffset == block.X)
+                                {
+                                    GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Visual);
+                                    GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Overlay);
 
-                                BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - 1]);
+                                    BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - 1]);
 
-                                _points++;
+                                    _points++;
+                                }
                             }
 
                             // check up     TODO: fix
@@ -237,10 +243,11 @@ namespace BreakoutProj
                         case 7:
                         case 8:
                             block.blockType = 0;
+                            GameArea.Remove(block.Overlay);
                             break;
                     }
 
-                    ScoreLabel.Text = $"Blocks Left: {BlockColumnAmount * 4 - _points}";
+                    ScoreLabel.Text = $"Blocks Left: {Blocks.Count}";
 
                     if (_points >= 6)
                     {
@@ -253,7 +260,7 @@ namespace BreakoutProj
                 }
             }
 
-            if (BlocksToAdd.Count == BlockColumnAmount * 4)
+            if (Blocks.Count == 0)
             {
                 _isGameWin = true;
                 RestartGame();
@@ -309,10 +316,16 @@ namespace BreakoutProj
             foreach (var block in BlocksToAdd)
             {
                 Blocks.Add(block);
-                GameArea.Children.Add(block.Visual);
-                if(block.blockType == 5)
+                if(block != null)
+                    GameArea.Children.Add(block.Visual);
+                if(block.blockType == 6)
                 {
                     block.Overlay.Source = "explosive_icon.png";
+                    GameArea.Children.Add(block.Overlay);
+                }
+                else if(block.blockType >= 7)
+                {
+                    block.Overlay.Source = "reinforced_icon.png";
                     GameArea.Children.Add(block.Overlay);
                 }
             }
@@ -471,6 +484,11 @@ namespace BreakoutProj
                     if (block.blockType == 6)
                     {
                         block.Overlay.Source = "explosive_icon.png";
+                        GameArea.Children.Add(block.Overlay);
+                    }
+                    else if (block.blockType >= 7)
+                    {
+                        block.Overlay.Source = "reinforced_icon.png";
                         GameArea.Children.Add(block.Overlay);
                     }
                 }
