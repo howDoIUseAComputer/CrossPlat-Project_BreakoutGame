@@ -97,7 +97,13 @@ namespace BreakoutProj
                     break;
 
                 case 2:
+                    LevelSelect2.BackgroundColor = Colors.DarkSlateBlue;
                     LevelSelect3.IsEnabled = false;
+                    break;
+
+                default:
+                    LevelSelect2.BackgroundColor = Colors.DarkSlateBlue;
+                    LevelSelect3.BackgroundColor = Colors.DarkSlateBlue;
                     break;
             }
         }
