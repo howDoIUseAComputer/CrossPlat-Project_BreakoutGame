@@ -207,14 +207,17 @@ namespace BreakoutProj
                                 _points++;
                             }
 
-                            if (Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Y + BlockYOffset == block.Y)
+                            if (Blocks.IndexOf(block) - BlockColumnAmount > 0)
                             {
-                                GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Visual);
-                                GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Overlay);
+                                if (Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Y + BlockYOffset == block.Y)
+                                {
+                                    GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Visual);
+                                    GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Overlay);
 
-                                BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - BlockColumnAmount]);
+                                    BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - BlockColumnAmount]);
 
-                                _points++;
+                                    _points++;
+                                }
                             }
 
                             GameArea.Remove(block.Visual);
