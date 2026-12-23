@@ -136,7 +136,6 @@ namespace BreakoutProj
             _levelSelected = true;
             MessageLabel.IsVisible = true;
             LevelTimings.IsVisible = false;
-            PauseButton.IsVisible = true;
 
             MakeBlocks(Blocks, _level);
         }
@@ -189,60 +188,79 @@ namespace BreakoutProj
                         case 4:
                         case 5:
                             GameArea.Remove(block.Visual);
-                            if(!BlocksToRemove.Contains(block))
+                            if (!BlocksToRemove.Contains(block))
+                            {
                                 BlocksToRemove.Add(block);
-                            _points++;
+                                _points++;
+                            }
+
                             break;
                         case 6:
+                            // TODO: Fix block checking itself on right, left and up
                             // check right
                             if (Blocks.IndexOf(block) + 1 < Blocks.Count)
                             {
-                                if (Blocks[Blocks.IndexOf(block) + 1].X - BlockXOffset == block.X)
+                                if(Blocks[Blocks.IndexOf(block) + 1].Col == block.Col+1 &&
+                                   Blocks[Blocks.IndexOf(block)].Row == block.Row)
                                 {
                                     GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Visual);
                                     GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Overlay);
 
-                                    if(!BlocksToRemove.Contains(Blocks[Blocks.IndexOf(block) + 1]))
+                                    if (!BlocksToRemove.Contains(Blocks[Blocks.IndexOf(block) + 1]))
+                                    {
                                         BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) + 1]);
 
-                                    _points++;
+                                        _points++;
+                                    }
                                 }
                             }
 
                             // check left
-                            if (Blocks.IndexOf(block) - 1 > 0)
+                            if (Blocks.IndexOf(block) - 1 >= 0)
                             {
-                                if (Blocks[Blocks.IndexOf(block) - 1].X + BlockXOffset == block.X)
+                                if(Blocks[Blocks.IndexOf(block) - 1].Col == block.Col-1 &&
+                                   Blocks[Blocks.IndexOf(block)].Row == block.Row)
                                 {
                                     GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Visual);
                                     GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Overlay);
 
-                                    if(!BlocksToRemove.Contains(Blocks[Blocks.IndexOf(block) - 1]))
+                                    if (!BlocksToRemove.Contains(Blocks[Blocks.IndexOf(block) - 1]))
+                                    {
                                         BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - 1]);
 
-                                    _points++;
+                                        _points++;
+                                    }
                                 }
                             }
 
                             // check up
                             if (Blocks.IndexOf(block) > BlockColumnAmount)
                             {
-                                if (Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Y + BlockYOffset == block.Y && Blocks[Blocks.IndexOf(block) - BlockColumnAmount].X == block.X)
+                                if(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Row == block.Row-1 &&
+                                   Blocks[Blocks.IndexOf(block)].Col == block.Col)
                                 {
                                     GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Visual);
                                     GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Overlay);
 
-                                    if(!BlocksToRemove.Contains(Blocks[Blocks.IndexOf(block) - BlockColumnAmount]))
+                                    if (!BlocksToRemove.Contains(Blocks[Blocks.IndexOf(block) - BlockColumnAmount]))
+                                    {
                                         BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - BlockColumnAmount]);
-
-                                    _points++;
+                                        
+                                        _points++;
+                                    }
                                 }
                             }
 
                             GameArea.Remove(block.Visual);
                             GameArea.Remove(block.Overlay);
 
-                            BlocksToRemove.Add(block);
+                            if(!BlocksToRemove.Contains(block))
+                            {
+                                // TODO: Fix interaction with grid positions, (block.Col and block.Row)
+                                BlocksToRemove.Add(block);
+                            
+                                _points++;
+                            }
                             break;
                         case 7:
                         case 8:
@@ -251,7 +269,7 @@ namespace BreakoutProj
                             break;
                     }
 
-                    ScoreLabel.Text = $"Blocks Left: {Blocks.Count-1}";
+                    ScoreLabel.Text = $"Blocks Left: {BlockColumnAmount * 4 - _points}";
 
                     if (_points >= 6)
                     {
@@ -313,9 +331,11 @@ namespace BreakoutProj
             _isGameOver = false;
             RestartGame();
             _timeSpent = 0;
+            ScoreLabel.Text = $"Blocks left: {BlockColumnAmount * 4}";
             GameTimer.Start();
             GameSpent.Start();
             StartLabel.IsVisible = false;
+            PauseButton.IsVisible = true;
             _gamePlaying = true;
             foreach (var block in BlocksToAdd)
             {
@@ -332,30 +352,9 @@ namespace BreakoutProj
 
         private void RestartGame()
         {
-            if (_timeSpent < _bestScore1 && _level == 1 && _points == BlockColumnAmount * 4)
-            {
-                _bestScore1 = _timeSpent;
-                Preferences.Default.Set("HighScore1", _bestScore1);
-                HighestScore.Text = $"Level 1 Shortest Time: {_bestScore1}";
-            }
-
-            if (_timeSpent < _bestScore2 && _level == 2 && _points == BlockColumnAmount * 4)
-            {
-                _bestScore2 = _timeSpent;
-                Preferences.Default.Set("HighScore2", _bestScore2);
-                HighestScore.Text =  $"Level 2 Shortest Time: {_bestScore2}";
-            }
-
-            if (_timeSpent < _bestScore3 && _level == 3 && _points == BlockColumnAmount * 4)
-            {
-                _bestScore3 = _timeSpent;
-                Preferences.Default.Set("HighScore3", _bestScore3);
-                HighestScore.Text = $"Level 3 Shortest Time: {_bestScore3}";
-            }
-
             _points = 0;
-            ScoreLabel.Text = $"Blocks left: 0";
             _gamePlaying = false;
+            PauseButton.IsVisible = false;
             GameTimer.Stop();
             GameSpent.Stop();
             Ball.SlowDown(false);
@@ -388,21 +387,46 @@ namespace BreakoutProj
             {
                 _strikes = 0;
                 StartLabel.IsVisible = true;
+                
+                if (_timeSpent < _bestScore1 && _level == 1)
+                {
+                    _bestScore1 = _timeSpent;
+                    Preferences.Default.Set("HighScore1", _bestScore1);
+                }
+
+                if (_timeSpent < _bestScore2 && _level == 2)
+                {
+                    _bestScore2 = _timeSpent;
+                    Preferences.Default.Set("HighScore2", _bestScore2);
+                }
+
+                if (_timeSpent < _bestScore3 && _level == 3)
+                {
+                    _bestScore3 = _timeSpent;
+                    Preferences.Default.Set("HighScore3", _bestScore3);
+                }
+                
                 switch (_level)
                 {
                     case 1:
                         MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore1}";
                         _level++;
                         _levelUnlocked = _level;
+                        
+                        HighestScore.Text =  $"Level 2 Shortest Time: {_bestScore2}";
                         break;
                     case 2:
                         MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore2}";
                         _level++;
                         _levelUnlocked = _level;
+                        
+                        HighestScore.Text = $"Level 3 Shortest Time: {_bestScore3}";
                         break;
                     case 3:
                         MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore3}";
                         _levelUnlocked = _level;
+                        
+                        HighestScore.Text = $"Level 3 Shortest Time: {_bestScore3}";
                         break;
                 }
 
@@ -448,25 +472,25 @@ namespace BreakoutProj
                             blocksItem.Add(new Block(j * BlockXOffset,
                                 8 + i * BlockYOffset,
                                 "Block0.png",
-                                Ball.GetBallHitBox));
+                                Ball.GetBallHitBox, i, j));
                             break;
                         case 1:
                             blocksItem.Add(new Block(j * BlockXOffset,
                                 8 + i * BlockYOffset,
                                 "Block1.png",
-                                Ball.GetBallHitBox));
+                                Ball.GetBallHitBox, i, j));
                             break;
                         case 2:
                             blocksItem.Add(new Block(j * BlockXOffset,
                                 8 + i * BlockYOffset,
                                 "Block2.png",
-                                Ball.GetBallHitBox));
+                                Ball.GetBallHitBox, i, j));
                             break;
                         case 3:
                             blocksItem.Add(new Block(j * BlockXOffset,
                                 8 + i * BlockYOffset,
                                 "Block3.png",
-                                Ball.GetBallHitBox));
+                                Ball.GetBallHitBox, i, j));
                             break;
                     }
                 }
@@ -554,12 +578,16 @@ namespace BreakoutProj
                     Preferences.Default.Set("HighScore1", 999);
                     Preferences.Default.Set("HighScore2", 999);
                     Preferences.Default.Set("HighScore3", 999);
-
+                    
                     Preferences.Default.Set("LevelUnlocked", 1);
 
                     _bestScore1 = Preferences.Default.Get("HighScore1", 999);
                     _bestScore2 = Preferences.Default.Get("HighScore2", 999);
                     _bestScore3 = Preferences.Default.Get("HighScore3", 999);
+                    
+                    LevelTimings.Text = $"Level 1 Shortest Time: {_bestScore1} seconds\n" +
+                                        $"Level 2 Shortest Time: {_bestScore2} seconds\n" +
+                                        $"Level 3 Shortest Time: {_bestScore3} seconds";
 
                     _levelUnlocked = Preferences.Default.Get("LevelUnlocked", 1);
                     Settings2.Text = "Data Deleted!";
