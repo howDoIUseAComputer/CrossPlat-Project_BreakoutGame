@@ -18,13 +18,37 @@ namespace BreakoutProj
         private Ball Ball { get; }
         private List<Block> Blocks { get; }
         private List<Block> BlocksToRemove { get; }
-        private List<Block> BlocksToAdd { get; }
 
         private Rect StartSceneSize { get; }
+
+        public Color GameColourPrimary
+        {
+            get => field;
+            set
+            {
+                field = value;
+                OnPropertyChanged();
+            }
+        }
+        public Color GameColourSecondary
+        {
+            get => field;
+            set
+            {
+                field = value;
+                OnPropertyChanged();
+            }
+        }
 
         public MainPage()
         {
             InitializeComponent();
+            
+            BindingContext = this;
+            
+            // Setup colours
+            GameColourPrimary = new Color(100, 149, 237, 255);
+            GameColourSecondary = new Color(0, 0, 128, 255);
 
             // Check device format (Mobile or PC) and set screenspace accordingly
             if (DeviceTypeFinder.FindDeviceFormat() == 0)
@@ -74,7 +98,6 @@ namespace BreakoutProj
             // Setup blocks (blocks will be made on level select)
             Blocks = new List<Block>();
             BlocksToRemove = new List<Block>();
-            BlocksToAdd = new List<Block>();
 
             // Make timer
             GameTimer = Dispatcher.CreateTimer();
@@ -137,7 +160,7 @@ namespace BreakoutProj
             MessageLabel.IsVisible = true;
             LevelTimings.IsVisible = false;
 
-            MakeBlocks(Blocks, _level);
+            // MakeBlocks(Blocks);
         }
 
         private void GameArea_Tapped(object sender, TappedEventArgs e)
@@ -289,10 +312,7 @@ namespace BreakoutProj
             }
 
             foreach (var block in BlocksToRemove)
-            {
                 Blocks.Remove(block);
-                BlocksToAdd.Add(block);
-            }
             BlocksToRemove.Clear();
 
             // Move the ball
@@ -337,16 +357,9 @@ namespace BreakoutProj
             StartLabel.IsVisible = false;
             PauseButton.IsVisible = true;
             _gamePlaying = true;
-            foreach (var block in BlocksToAdd)
-            {
-                Blocks.Add(block);
-                GameArea.Children.Add(block.Visual);
-                
-                block.RandomizeBlockType();
-                AssignBlockIcon(block, _level);
-            }
-            BlocksToAdd.Clear();
-
+            // TODO: Re-add blocks
+            MakeBlocks(Blocks);
+            
             UpdateBlockVisual();
         }
 
@@ -355,11 +368,15 @@ namespace BreakoutProj
             _points = 0;
             _gamePlaying = false;
             PauseButton.IsVisible = false;
+            // Stop frame timer and regular timer
             GameTimer.Stop();
             GameSpent.Stop();
+            // Reset ball and paddle
             Ball.SlowDown(false);
             Ball.RestartBallPos();
             Paddle.RestartPaddlePos();
+            // Clear blocks
+            Blocks.Clear();
 
             // On failure
             if (_isGameOver)
@@ -460,7 +477,7 @@ namespace BreakoutProj
             }
         }
 
-        private void MakeBlocks(List<Block> blocksItem, int level)
+        private void MakeBlocks(List<Block> blocksItem)
         {
             for (int i = 0; i < 4; i++)
             {
@@ -605,6 +622,38 @@ namespace BreakoutProj
             }
         }
 
+        private void ColourSelected(object sender, EventArgs eventArgs)
+        {
+            Picker colourPicker = (Picker)sender;
+            bool isGameOrBall = sender == Settings3;
+            
+                switch (colourPicker.SelectedIndex, isGameOrBall)
+                {
+                    case (1, true):
+                        Ball.BallVisual.Source = "ball_r.png";
+                        break;
+                    case (2, true):
+                        Ball.BallVisual.Source = "ball_g.png";
+                        break;
+                    case (3, true):
+                        Ball.BallVisual.Source = "ball_b.png";
+                        break;
+                    
+                    case (1, false):    // Blue
+                        GameColourPrimary = Color.FromRgba(100, 149, 237, 255);
+                        GameColourSecondary = Color.FromRgba(0, 0, 128, 255);
+                        break;
+                    case (2, false):    // Green
+                        TheWholeShebang.BackgroundColor = Color.FromRgba(100, 237, 149, 255);
+                        GameArea.BackgroundColor = Color.FromRgba(0, 128, 0, 255);
+                        break;
+                    case (3, false):    // Red
+                        TheWholeShebang.BackgroundColor = Color.FromRgba(237, 149, 100, 255);
+                        GameArea.BackgroundColor = Color.FromRgba(128, 0, 0, 255);
+                        break;
+                }
+        }
+        
         private void PauseButton_Clicked(object sender, EventArgs e)
         {
             if (_gamePlaying)
