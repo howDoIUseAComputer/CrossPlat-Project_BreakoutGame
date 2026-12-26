@@ -10,9 +10,9 @@ public class GameData
     public bool IsSoundEnabled { get; set; }
 
     public string? BallColour { get; set; }
-    public List<int>? GameColourPrimaryValues;
-    public List<int>? GameColourSecondaryValues;
-    public List<int>? GameColourTertiaryActiveValues;
-    public List<int>? GameColourTertiaryInactiveValues;
+    public List<float>? GameColourPrimaryValues;
+    public List<float>? GameColourSecondaryValues;
+    public List<float>? GameColourTertiaryActiveValues;
+    public List<float>? GameColourTertiaryInactiveValues;
 }
 
