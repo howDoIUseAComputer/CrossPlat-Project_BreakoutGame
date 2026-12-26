@@ -1,8 +1,10 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:breakoutProj="clr-namespace:BreakoutProj"
              x:Class="BreakoutProj.MainPage"
              x:Name="TheWholeShebang"
+             x:DataType="breakoutProj:MainPage"
              Title=""
              BackgroundColor="{Binding GameColourPrimary}">
 
@@ -42,7 +44,7 @@
 
         <!-- The game area -->
         <AbsoluteLayout x:Name="GameArea"
-                        BackgroundColor="Navy"
+                        BackgroundColor="{Binding GameColourSecondary}"
                         WidthRequest="450"
                         HeightRequest="800"
                         IsClippedToBounds="True">
@@ -56,27 +58,30 @@
             <VerticalStackLayout x:Name="StartLabel"
                 ZIndex="10">
                 <Label x:Name="GameTitle"
+                       x:DataType="breakoutProj:MainPage"
                        Text="BreakOut!"
                        FontSize="30"
                        TextColor="White"
-                       BackgroundColor="CornflowerBlue"
+                       BackgroundColor="{Binding GameColourPrimary}"
                        HorizontalTextAlignment="Center"
                        VerticalTextAlignment="Center"/>
                 <Label x:Name="MessageLabel"
+                       x:DataType="breakoutProj:MainPage"
                        Text="Tap/Click to start"
                        FontSize="20"
                        TextColor="White"
-                       BackgroundColor="CornflowerBlue"
+                       BackgroundColor="{Binding GameColourPrimary}"
                        HorizontalTextAlignment="Center"
                        VerticalTextAlignment="Center"
                        IsVisible="False"/>
                 <Label x:Name="LevelTimings"
+                       x:DataType="breakoutProj:MainPage"
                        Text="Level 1: 999 seconds
                        Level 2: 999 seconds
                        Level 3: 999 seconds"
                        FontSize="10"
                        TextColor="White"
-                       BackgroundColor="CornflowerBlue"
+                       BackgroundColor="{Binding GameColourPrimary}"
                        HorizontalTextAlignment="Center"
                        VerticalTextAlignment="Center"/>
                 
@@ -85,7 +90,7 @@
                 <Label x:Name="LevelSelect1"
                        Text="Level 1"
                        FontSize="15"
-                       BackgroundColor="DarkSlateBlue"
+                       BackgroundColor="{Binding GameColourTertiaryActive}"
                        HorizontalOptions="Center">
                     <Label.GestureRecognizers>
                         <TapGestureRecognizer Tapped="LevelButton_Clicked" />
@@ -94,7 +99,7 @@
                 <Label x:Name="LevelSelect2"
                        Text="Level 2"
                        FontSize="15"
-                       BackgroundColor="DarkSlateGray"
+                       BackgroundColor="{Binding GameColourTertiaryInactive}"
                        HorizontalOptions="Center">
                     <Label.GestureRecognizers>
                         <TapGestureRecognizer Tapped="LevelButton_Clicked" />
@@ -103,7 +108,7 @@
                 <Label x:Name="LevelSelect3"
                        Text="Level 3"
                        FontSize="15"
-                       BackgroundColor="DarkSlateGray"
+                       BackgroundColor="{Binding GameColourTertiaryInactive}"
                        HorizontalOptions="Center">
                     <Label.GestureRecognizers>
                         <TapGestureRecognizer Tapped="LevelButton_Clicked" />

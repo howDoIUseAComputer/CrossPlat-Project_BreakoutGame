@@ -10,7 +10,8 @@ namespace BreakoutProj
         Func<Rect> getPaddleHitBoxMiddle,
         Func<Rect> getPaddleHitBoxRight,
         Action ballMiss,
-        Action playPaddleBonk)
+        Action playPaddleBonk,
+        string? ballColour)
     {
         private double BallX { get; set; } = ballX;
         private double BallY { get; set; } = ballY;
@@ -18,9 +19,9 @@ namespace BreakoutProj
         private double VelocityY { get; set; } = 5;
         private static double BallWidth => 16;
         private static double BallHeight => 16;
-        public Image BallVisual { get; private set; } = new()
+        public Image BallVisual { get; } = new()
         {
-            Source = "ball_r.png",
+            Source = ballColour,
             WidthRequest = BallWidth,
             HeightRequest = BallHeight,
             Aspect = Aspect.Fill,

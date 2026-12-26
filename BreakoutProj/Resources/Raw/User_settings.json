@@ -1,0 +1,28 @@
+{
+  "HighScore1" : 999,
+  "HighScore2" : 999,
+  "HighScore3" : 999,
+  "LevelUnlocked" : 1,
+  "IsSoundEnabled" :  true,
+  "BallColour" : "ball_r.png",
+  "GameColourPrimaryValues" : [
+    100,
+    149,
+    237
+  ],
+  "GameColourSecondaryValues" : [
+    0,
+    0,
+    128
+  ],
+  "GameColourTertiaryActiveValues" : [
+    72,
+    61,
+    139
+  ],
+  "GameColourTertiaryInactiveValues" : [
+    47,
+    79,
+    79
+  ]
+}

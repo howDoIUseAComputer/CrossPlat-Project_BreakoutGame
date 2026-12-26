@@ -1,5 +1,7 @@
-﻿using Plugin.Maui.Audio;
+﻿using System.Text.Json;
+using Plugin.Maui.Audio;
 
+// TODO: Test
 namespace BreakoutProj
 {
 
@@ -20,25 +22,56 @@ namespace BreakoutProj
         private List<Block> BlocksToRemove { get; }
 
         private Rect StartSceneSize { get; }
+        private string? _ballColour;
 
         public Color GameColourPrimary
         {
-            get => field;
+            get;
             set
             {
                 field = value;
                 OnPropertyChanged();
             }
         }
+
         public Color GameColourSecondary
         {
-            get => field;
+            get;
             set
             {
                 field = value;
                 OnPropertyChanged();
             }
         }
+        // For level buttons
+        public Color GameColourTertiaryActive
+        {
+            get;
+            set
+            {
+                field = value;
+                OnPropertyChanged();
+            }
+        }
+        public Color GameColourTertiaryInactive
+        {
+            get;
+            set
+            {
+                field = value;
+                OnPropertyChanged();
+            }
+        }
+        
+        // JSON file management
+        private static readonly JsonSerializerOptions JsonOptions =
+            new JsonSerializerOptions {  WriteIndented = true };
+        
+        // Fallback in case User_settings.json does not exist
+        private static readonly string DefaultSettingsFile = Path.Combine(FileSystem.Current.AppDataDirectory, "User_settings_default.json");
+        
+        private readonly string _fileName = Path.Combine(FileSystem.Current.AppDataDirectory, "User_settings.json");
+        private GameData _settings;
 
         public MainPage()
         {
@@ -46,9 +79,8 @@ namespace BreakoutProj
             
             BindingContext = this;
             
-            // Setup colours
-            GameColourPrimary = new Color(100, 149, 237, 255);
-            GameColourSecondary = new Color(0, 0, 128, 255);
+            _settings = new GameData();
+            _ = LoadSettings();
 
             // Check device format (Mobile or PC) and set screenspace accordingly
             if (DeviceTypeFinder.FindDeviceFormat() == 0)
@@ -73,6 +105,12 @@ namespace BreakoutProj
 
                 BlockColumnAmount = 10;
             }
+            
+            // Set fallback background and ball colours
+            GameColourPrimary = new Color(100, 149, 237, 255);
+            GameColourSecondary = new Color(0, 0, 128, 255);
+            GameColourTertiaryActive = new Color(72, 61, 139, 255);
+            GameColourTertiaryInactive = new Color(47, 79, 79, 255);
 
             // Make paddle
             Paddle = new Paddle(160, GameArea.HeightRequest - 64);
@@ -89,15 +127,16 @@ namespace BreakoutProj
                 Paddle.GetPaddleHitBoxMiddle,
                 Paddle.GetPaddleHitBoxRight,
                 BallMiss,
-                PlayPaddleBonk
+                PlayPaddleBonk,
+                _ballColour
                 );
             GameArea.Children.Add(Ball.BallVisual);
             GameArea.Children.Add(Ball.BallShadingVisual);
             UpdateBallVisual();
 
             // Setup blocks (blocks will be made on level select)
-            Blocks = new List<Block>();
-            BlocksToRemove = new List<Block>();
+            Blocks = [];
+            BlocksToRemove = [];
 
             // Make timer
             GameTimer = Dispatcher.CreateTimer();
@@ -109,24 +148,21 @@ namespace BreakoutProj
             GameSpent.Interval = TimeSpan.FromSeconds(1);
             GameSpent.Tick += TimerTick2;
 
-            // Load Best Score
-            LoadBestScore();
-
             switch (_levelUnlocked)
             {
                 case 1:
                     LevelSelect2.IsEnabled = false;
                     LevelSelect3.IsEnabled = false;
                     break;
-
+                
                 case 2:
-                    LevelSelect2.BackgroundColor = Colors.DarkSlateBlue;
+                    LevelSelect2.BindingContext = GameColourTertiaryActive;
                     LevelSelect3.IsEnabled = false;
                     break;
 
                 default:
-                    LevelSelect2.BackgroundColor = Colors.DarkSlateBlue;
-                    LevelSelect3.BackgroundColor = Colors.DarkSlateBlue;
+                    LevelSelect2.BindingContext = GameColourTertiaryActive;
+                    LevelSelect3.BindingContext = GameColourTertiaryActive;
                     break;
             }
         }
@@ -408,19 +444,19 @@ namespace BreakoutProj
                 if (_timeSpent < _bestScore1 && _level == 1)
                 {
                     _bestScore1 = _timeSpent;
-                    Preferences.Default.Set("HighScore1", _bestScore1);
+                    // Preferences.Default.Set("HighScore1", _bestScore1);
                 }
 
                 if (_timeSpent < _bestScore2 && _level == 2)
                 {
                     _bestScore2 = _timeSpent;
-                    Preferences.Default.Set("HighScore2", _bestScore2);
+                    // Preferences.Default.Set("HighScore2", _bestScore2);
                 }
 
                 if (_timeSpent < _bestScore3 && _level == 3)
                 {
                     _bestScore3 = _timeSpent;
-                    Preferences.Default.Set("HighScore3", _bestScore3);
+                    // Preferences.Default.Set("HighScore3", _bestScore3);
                 }
                 
                 switch (_level)
@@ -447,7 +483,7 @@ namespace BreakoutProj
                         break;
                 }
 
-                Preferences.Default.Set("LevelUnlocked", _levelUnlocked);
+                // Preferences.Default.Set("LevelUnlocked", _levelUnlocked);
                 _isGameWin = false;
             }
         }
@@ -479,9 +515,9 @@ namespace BreakoutProj
 
         private void MakeBlocks(List<Block> blocksItem)
         {
-            for (int i = 0; i < 4; i++)
+            for (var i = 0; i < 4; i++)
             {
-                for (int j = 0; j < BlockColumnAmount; j++)
+                for (var j = 0; j < BlockColumnAmount; j++)
                 {
                     switch (i)
                     {
@@ -580,7 +616,7 @@ namespace BreakoutProj
                 Settings1.Text = _isSoundEnabled ? "Enable Sound" : "Disable Sound";
                 
                 _isSoundEnabled = !_isSoundEnabled;
-                Preferences.Default.Set("Sound", _isSoundEnabled);
+                // Preferences.Default.Set("Sound", _isSoundEnabled);
             }
             else if (sender == Settings2)
             {
@@ -592,21 +628,9 @@ namespace BreakoutProj
                 else
                 {
                     _confirmReset = false;
-                    Preferences.Default.Set("HighScore1", 999);
-                    Preferences.Default.Set("HighScore2", 999);
-                    Preferences.Default.Set("HighScore3", 999);
-                    
-                    Preferences.Default.Set("LevelUnlocked", 1);
-
-                    _bestScore1 = Preferences.Default.Get("HighScore1", 999);
-                    _bestScore2 = Preferences.Default.Get("HighScore2", 999);
-                    _bestScore3 = Preferences.Default.Get("HighScore3", 999);
-                    
-                    LevelTimings.Text = $"Level 1 Shortest Time: {_bestScore1} seconds\n" +
-                                        $"Level 2 Shortest Time: {_bestScore2} seconds\n" +
-                                        $"Level 3 Shortest Time: {_bestScore3} seconds";
-
-                    _levelUnlocked = Preferences.Default.Get("LevelUnlocked", 1);
+                    File.Delete("User_settings.json");
+                    // Loads in default file to reset active data
+                    _ = LoadSettings();
                     Settings2.Text = "Data Deleted!";
                 }
             }
@@ -620,38 +644,61 @@ namespace BreakoutProj
                 MessageLabel.IsVisible = true;
                 LevelTimings.IsVisible = true;
             }
+
+            _ = SaveSettings();
         }
 
         private void ColourSelected(object sender, EventArgs eventArgs)
         {
-            Picker colourPicker = (Picker)sender;
-            bool isGameOrBall = sender == Settings3;
+            var colourPicker = (Picker)sender;
+            var isBallOrGame = sender == Settings3;
             
-                switch (colourPicker.SelectedIndex, isGameOrBall)
+                switch (colourPicker.SelectedIndex, isGameOrBall: isBallOrGame)
                 {
-                    case (1, true):
+                    case (0, true):
                         Ball.BallVisual.Source = "ball_r.png";
+                        _ballColour = "ball_r.png";
+                        break;
+                    case (1, true):
+                        Ball.BallVisual.Source = "ball_g.png";
+                        _ballColour = "ball_g.png";
                         break;
                     case (2, true):
-                        Ball.BallVisual.Source = "ball_g.png";
-                        break;
-                    case (3, true):
                         Ball.BallVisual.Source = "ball_b.png";
+                        _ballColour = "ball_b.png";
                         break;
                     
-                    case (1, false):    // Blue
-                        GameColourPrimary = Color.FromRgba(100, 149, 237, 255);
-                        GameColourSecondary = Color.FromRgba(0, 0, 128, 255);
+                    case (0, false):    // Blue
+                        GameColourPrimary = Color.FromRgb(100, 149, 237);
+                        GameColourSecondary = Color.FromRgb(0, 0, 128);
+                        GameColourTertiaryActive = Color.FromRgb(72, 61, 139);
+                        GameColourTertiaryInactive = Color.FromRgb(47, 79, 79);
                         break;
-                    case (2, false):    // Green
-                        TheWholeShebang.BackgroundColor = Color.FromRgba(100, 237, 149, 255);
-                        GameArea.BackgroundColor = Color.FromRgba(0, 128, 0, 255);
+                    case (1, false):    // Green
+                        GameColourPrimary = Color.FromRgb(100, 237, 149);
+                        GameColourSecondary = Color.FromRgb(0, 128, 0);
+                        GameColourTertiaryActive = Color.FromRgb(72, 139, 61);
+                        GameColourTertiaryInactive = Color.FromRgb(79, 79, 47);
                         break;
-                    case (3, false):    // Red
-                        TheWholeShebang.BackgroundColor = Color.FromRgba(237, 149, 100, 255);
-                        GameArea.BackgroundColor = Color.FromRgba(128, 0, 0, 255);
+                    case (2, false):    // Red
+                        GameColourPrimary = Color.FromRgb(237, 149, 100);
+                        GameColourSecondary = Color.FromRgb(128, 0, 0);
+                        GameColourTertiaryActive = Color.FromRgb(139, 61, 72);
+                        GameColourTertiaryInactive = Color.FromRgb(79, 47, 79);
                         break;
                 }
+                
+                _ = SaveSettings();
+
+                // if (isBallOrGame)
+                //     Preferences.Default.Set("BallColour", _ballColour);
+                // else
+                // {
+                //     Preferences.Default.Set("PrimaryColour", GameColourPrimary);
+                //     Preferences.Default.Set("SecondaryColour", GameColourSecondary);
+                //     Preferences.Default.Set("TertiaryActiveColour", GameColourTertiaryActive);
+                //     Preferences.Default.Set("TertiaryInactiveColour", GameColourTertiaryInactive);
+                // }
         }
         
         private void PauseButton_Clicked(object sender, EventArgs e)
@@ -674,21 +721,110 @@ namespace BreakoutProj
             }
         }
 
-        private void LoadBestScore()
+        private async Task LoadSettings()
         {
-            _bestScore1 = Preferences.Default.Get("HighScore1", 999);
-            _bestScore2 = Preferences.Default.Get("HighScore2", 999);
-            _bestScore3 = Preferences.Default.Get("HighScore3", 999);
+            if (File.Exists(_fileName))
+            {
+                try
+                {
+                    var json = await File.ReadAllTextAsync(_fileName);
+                    var loadedData = JsonSerializer.Deserialize<GameData>(json);
+                    if (loadedData != null)
+                    {
+                        _settings = loadedData;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(ex.Message);
+                }
+            }
+            else if (File.Exists(DefaultSettingsFile))
+            {
+                try
+                {
+                    var json = await File.ReadAllTextAsync(DefaultSettingsFile);
+                    var loadedData = JsonSerializer.Deserialize<GameData>(json);
+                    if (loadedData != null)
+                    {
+                        _settings = loadedData;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine(ex.Message);
+                }
+            }
 
-            _levelUnlocked = Preferences.Default.Get("LevelUnlocked", 1);
-            _isSoundEnabled = Preferences.Default.Get("Sound", true);
+            _bestScore1 = _settings.HighScore1;
+            _bestScore2 = _settings.HighScore2;
+            _bestScore3 = _settings.HighScore3;
+            
+            _levelUnlocked = _settings.LevelUnlocked;
+            _isSoundEnabled = _settings.IsSoundEnabled;
             Settings1.Text = _isSoundEnabled ? "Disable Sound" : "Enable Sound";
-
+            
             HighestScore.Text = $"Level 1 Shortest Time: {_bestScore1} seconds";
-
+        
             LevelTimings.Text = $"Level 1 Shortest Time: {_bestScore1} seconds\n" +
                                 $"Level 2 Shortest Time: {_bestScore2} seconds\n" +
                                 $"Level 3 Shortest Time: {_bestScore3} seconds";
+            
+            _ballColour = _settings.BallColour;
+
+            if (_settings.GameColourPrimaryValues != null)
+                GameColourPrimary = Color.FromRgb(_settings.GameColourPrimaryValues[0],
+                    _settings.GameColourPrimaryValues[1], _settings.GameColourPrimaryValues[2]);
+            
+            if (_settings.GameColourSecondaryValues != null)
+                GameColourSecondary = Color.FromRgb(_settings.GameColourSecondaryValues[0], 
+                    _settings.GameColourSecondaryValues[1], _settings.GameColourSecondaryValues[2]);
+            
+            if (_settings.GameColourTertiaryActiveValues != null)
+                GameColourTertiaryActive = Color.FromRgb(_settings.GameColourTertiaryActiveValues[0], 
+                    _settings.GameColourTertiaryActiveValues[1],  _settings.GameColourTertiaryActiveValues[2]);
+            
+            if(_settings.GameColourTertiaryInactiveValues != null)
+                GameColourTertiaryInactive = Color.FromRgb(_settings.GameColourTertiaryInactiveValues[0], 
+                    _settings.GameColourTertiaryInactiveValues[1],  _settings.GameColourTertiaryInactiveValues[2]);
         }
+
+        private async Task SaveSettings()
+        {
+            try
+            {
+                var json = JsonSerializer.Serialize(_settings, JsonOptions);
+                await File.WriteAllTextAsync(_fileName, json);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.Message);
+            }
+        }
+
+        // private void LoadPreferences()
+        // {
+        //     _bestScore1 = Preferences.Default.Get("HighScore1", 999);
+        //     _bestScore2 = Preferences.Default.Get("HighScore2", 999);
+        //     _bestScore3 = Preferences.Default.Get("HighScore3", 999);
+        //
+        //     _levelUnlocked = Preferences.Default.Get("LevelUnlocked", 1);
+        //     _isSoundEnabled = Preferences.Default.Get("Sound", true);
+        //     Settings1.Text = _isSoundEnabled ? "Disable Sound" : "Enable Sound";
+        //
+        //     HighestScore.Text = $"Level 1 Shortest Time: {_bestScore1} seconds";
+        //
+        //     LevelTimings.Text = $"Level 1 Shortest Time: {_bestScore1} seconds\n" +
+        //                         $"Level 2 Shortest Time: {_bestScore2} seconds\n" +
+        //                         $"Level 3 Shortest Time: {_bestScore3} seconds";
+        //     
+        //     // Ball Colour
+        //     _ballColour = Preferences.Default.Get("BallColour", "ball_r.png");
+        //     
+        //     GameColourPrimary = Preferences.Default.Get("PrimaryColour", Color.FromRgba(100, 149, 237, 255));
+        //     GameColourSecondary = Preferences.Default.Get("SecondaryColour", Color.FromRgba(0, 0, 128, 255));
+        //     GameColourTertiaryActive =  Preferences.Default.Get("TertiaryActiveColour", Color.FromRgba(72, 61, 139, 255));
+        //     GameColourTertiaryInactive = Preferences.Default.Get("TertiaryInactiveColour" , Color.FromRgba(47, 79, 79, 255));
+        // }
     }
 }
