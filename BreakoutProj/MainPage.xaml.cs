@@ -1,7 +1,6 @@
 ﻿using System.Text.Json;
 using Plugin.Maui.Audio;
 
-// TODO: Test
 namespace BreakoutProj
 {
 
@@ -22,9 +21,7 @@ namespace BreakoutProj
         private List<Block> BlocksToRemove { get; }
 
         private Rect StartSceneSize { get; }
-        private string? _ballColour;
-
-        public Color GameColourPrimary
+        private string? BallColour
         {
             get;
             set
@@ -34,7 +31,17 @@ namespace BreakoutProj
             }
         }
 
-        public Color GameColourSecondary
+        public Color? GameColourPrimary
+        {
+            get;
+            set
+            {
+                field = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public Color? GameColourSecondary
         {
             get;
             set
@@ -44,7 +51,7 @@ namespace BreakoutProj
             }
         }
         // For level buttons
-        public Color GameColourTertiaryActive
+        public Color? GameColourTertiaryActive
         {
             get;
             set
@@ -53,7 +60,7 @@ namespace BreakoutProj
                 OnPropertyChanged();
             }
         }
-        public Color GameColourTertiaryInactive
+        public Color? GameColourTertiaryInactive
         {
             get;
             set
@@ -107,10 +114,12 @@ namespace BreakoutProj
             }
             
             // Set fallback background and ball colours
-            GameColourPrimary = new Color(100, 149, 237, 255);
-            GameColourSecondary = new Color(0, 0, 128, 255);
-            GameColourTertiaryActive = new Color(72, 61, 139, 255);
-            GameColourTertiaryInactive = new Color(47, 79, 79, 255);
+            GameColourPrimary ??= new Color(100, 149, 237);
+            GameColourSecondary ??= new Color(0, 0, 128);
+            GameColourTertiaryActive ??= new Color(72, 61, 139);
+            GameColourTertiaryInactive ??= new Color(47, 79, 79);
+
+            BallColour ??= "ball_r.png";
 
             // Make paddle
             Paddle = new Paddle(160, GameArea.HeightRequest - 64);
@@ -128,7 +137,7 @@ namespace BreakoutProj
                 Paddle.GetPaddleHitBoxRight,
                 BallMiss,
                 PlayPaddleBonk,
-                _ballColour
+                BallColour
                 );
             GameArea.Children.Add(Ball.BallVisual);
             GameArea.Children.Add(Ball.BallShadingVisual);
@@ -156,13 +165,16 @@ namespace BreakoutProj
                     break;
                 
                 case 2:
-                    LevelSelect2.BindingContext = GameColourTertiaryActive;
+                    LevelSelect2.SetBinding(BackgroundColorProperty, 
+                        static (MainPage mainPage) =>  mainPage.GameColourTertiaryActive);
                     LevelSelect3.IsEnabled = false;
                     break;
 
                 default:
-                    LevelSelect2.BindingContext = GameColourTertiaryActive;
-                    LevelSelect3.BindingContext = GameColourTertiaryActive;
+                    LevelSelect2.SetBinding(BackgroundColorProperty, 
+                        static (MainPage mainPage) =>  mainPage.GameColourTertiaryActive);
+                    LevelSelect3.SetBinding(BackgroundColorProperty, 
+                        static (MainPage mainPage) =>  mainPage.GameColourTertiaryActive);
                     break;
             }
         }
@@ -657,15 +669,15 @@ namespace BreakoutProj
                 {
                     case (0, true):
                         Ball.BallVisual.Source = "ball_r.png";
-                        _ballColour = "ball_r.png";
+                        BallColour = "ball_r.png";
                         break;
                     case (1, true):
                         Ball.BallVisual.Source = "ball_g.png";
-                        _ballColour = "ball_g.png";
+                        BallColour = "ball_g.png";
                         break;
                     case (2, true):
                         Ball.BallVisual.Source = "ball_b.png";
-                        _ballColour = "ball_b.png";
+                        BallColour = "ball_b.png";
                         break;
                     
                     case (0, false):    // Blue
@@ -691,7 +703,7 @@ namespace BreakoutProj
                 _ = SaveSettings();
 
                 // if (isBallOrGame)
-                //     Preferences.Default.Set("BallColour", _ballColour);
+                //     Preferences.Default.Set("BallColour", BallColour);
                 // else
                 // {
                 //     Preferences.Default.Set("PrimaryColour", GameColourPrimary);
@@ -739,7 +751,7 @@ namespace BreakoutProj
                     System.Diagnostics.Debug.WriteLine(ex.Message);
                 }
             }
-            else if (File.Exists(DefaultSettingsFile))
+            else if (File.Exists(DefaultSettingsFile) && !File.Exists(_fileName))
             {
                 try
                 {
@@ -770,7 +782,7 @@ namespace BreakoutProj
                                 $"Level 2 Shortest Time: {_bestScore2} seconds\n" +
                                 $"Level 3 Shortest Time: {_bestScore3} seconds";
             
-            _ballColour = _settings.BallColour;
+            BallColour = _settings.BallColour;
 
             if (_settings.GameColourPrimaryValues != null)
                 GameColourPrimary = Color.FromRgb(_settings.GameColourPrimaryValues[0],
@@ -791,6 +803,30 @@ namespace BreakoutProj
 
         private async Task SaveSettings()
         {
+            _settings.HighScore1 = _bestScore1;
+            _settings.HighScore2 = _bestScore2;
+            _settings.HighScore3 = _bestScore3;
+            _settings.LevelUnlocked = _levelUnlocked;
+            _settings.IsSoundEnabled = _isSoundEnabled;
+
+            _settings.BallColour = BallColour;
+            
+            if (GameColourPrimary != null)
+                _settings.GameColourPrimaryValues =
+                    [GameColourPrimary.Red, GameColourPrimary.Green, GameColourPrimary.Blue];
+            
+            if (GameColourSecondary != null)
+                _settings.GameColourSecondaryValues =
+                    [GameColourSecondary.Red, GameColourSecondary.Green, GameColourSecondary.Blue];
+            
+            if (GameColourTertiaryActive != null)
+                _settings.GameColourTertiaryActiveValues =
+                    [GameColourTertiaryActive.Red, GameColourTertiaryActive.Green, GameColourTertiaryActive.Blue];
+            
+            if (GameColourTertiaryInactive != null)
+                _settings.GameColourTertiaryInactiveValues =
+                    [GameColourTertiaryInactive.Red, GameColourTertiaryInactive.Green, GameColourTertiaryInactive.Blue];
+
             try
             {
                 var json = JsonSerializer.Serialize(_settings, JsonOptions);
@@ -819,7 +855,7 @@ namespace BreakoutProj
         //                         $"Level 3 Shortest Time: {_bestScore3} seconds";
         //     
         //     // Ball Colour
-        //     _ballColour = Preferences.Default.Get("BallColour", "ball_r.png");
+        //     BallColour = Preferences.Default.Get("BallColour", "ball_r.png");
         //     
         //     GameColourPrimary = Preferences.Default.Get("PrimaryColour", Color.FromRgba(100, 149, 237, 255));
         //     GameColourSecondary = Preferences.Default.Get("SecondaryColour", Color.FromRgba(0, 0, 128, 255));
