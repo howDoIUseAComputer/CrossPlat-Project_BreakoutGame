@@ -8,9 +8,10 @@ namespace BreakoutProj
     {
         private bool _gamePlaying, _isGameOver, _isGameWin, _levelSelected, _isSoundEnabled, _isPaused, _confirmReset;
 
-        private int _points, _timeSpent, _bestScore1, _bestScore2, _bestScore3, _strikes, _level = 1, _levelUnlocked;
-        private int BlockColumnAmount { get; }
-        private const int PointerOffset = 100, BlockXOffset = 36, BlockYOffset = 16;
+        private int _points, _timeSpent, _bestScore1, _bestScore2, _bestScore3;
+        private byte _strikes, _level = 1, _levelUnlocked;
+        private byte BlockColumnAmount { get; }
+        private const byte PointerOffset = 100, BlockXOffset = 36, BlockYOffset = 16;
 
         private IDispatcherTimer GameTimer { get; } // created in MainPage()
         private IDispatcherTimer GameSpent { get; } // For measuring the time in seconds
@@ -75,7 +76,7 @@ namespace BreakoutProj
             new JsonSerializerOptions {  WriteIndented = true };
         
         // Fallback in case User_settings.json does not exist
-        private static readonly string DefaultSettingsFile = Path.Combine(FileSystem.Current.AppDataDirectory, "User_settings_default.json");
+        private static readonly string DefaultSettingsFile = "User_settings_default.json";
         
         private readonly string _fileName = Path.Combine(FileSystem.Current.AppDataDirectory, "User_settings.json");
         private GameData _settings;
@@ -157,26 +158,7 @@ namespace BreakoutProj
             GameSpent.Interval = TimeSpan.FromSeconds(1);
             GameSpent.Tick += TimerTick2;
 
-            switch (_levelUnlocked)
-            {
-                case 1:
-                    LevelSelect2.IsEnabled = false;
-                    LevelSelect3.IsEnabled = false;
-                    break;
-                
-                case 2:
-                    LevelSelect2.SetBinding(BackgroundColorProperty, 
-                        static (MainPage mainPage) =>  mainPage.GameColourTertiaryActive);
-                    LevelSelect3.IsEnabled = false;
-                    break;
-
-                default:
-                    LevelSelect2.SetBinding(BackgroundColorProperty, 
-                        static (MainPage mainPage) =>  mainPage.GameColourTertiaryActive);
-                    LevelSelect3.SetBinding(BackgroundColorProperty, 
-                        static (MainPage mainPage) =>  mainPage.GameColourTertiaryActive);
-                    break;
-            }
+            UnlockLevels();
         }
 
         private void LevelButton_Clicked(object sender, TappedEventArgs e)
@@ -527,9 +509,9 @@ namespace BreakoutProj
 
         private void MakeBlocks(List<Block> blocksItem)
         {
-            for (var i = 0; i < 4; i++)
+            for (byte i = 0; i < 4; i++)
             {
-                for (var j = 0; j < BlockColumnAmount; j++)
+                for (byte j = 0; j < BlockColumnAmount; j++)
                 {
                     switch (i)
                     {
@@ -733,6 +715,27 @@ namespace BreakoutProj
             }
         }
 
+        private void UnlockLevels()
+        {
+            switch (_levelUnlocked)
+            {
+                case 2:
+                    LevelSelect2.SetBinding(BackgroundColorProperty,
+                        static (MainPage mainPage) => mainPage.GameColourTertiaryActive);
+                    LevelSelect2.IsEnabled = true;
+                    break;
+
+                case 3:
+                    LevelSelect2.SetBinding(BackgroundColorProperty,
+                        static (MainPage mainPage) => mainPage.GameColourTertiaryActive);
+                    LevelSelect2.IsEnabled = true;
+                    LevelSelect3.SetBinding(BackgroundColorProperty,
+                        static (MainPage mainPage) => mainPage.GameColourTertiaryActive);
+                    LevelSelect3.IsEnabled = true;
+                    break;
+            }
+        }
+
         private async Task LoadSettings()
         {
             if (File.Exists(_fileName))
@@ -755,7 +758,10 @@ namespace BreakoutProj
             {
                 try
                 {
-                    var json = await File.ReadAllTextAsync(DefaultSettingsFile);
+                    // Changed code to access default file in /resources/raw/
+                    using var unreadJson = await FileSystem.OpenAppPackageFileAsync(DefaultSettingsFile);
+                    using var reader = new StreamReader(unreadJson);
+                    var json = await reader.ReadToEndAsync();
                     var loadedData = JsonSerializer.Deserialize<GameData>(json);
                     if (loadedData != null)
                     {
@@ -783,6 +789,7 @@ namespace BreakoutProj
                                 $"Level 3 Shortest Time: {_bestScore3} seconds";
             
             BallColour = _settings.BallColour;
+            Ball.BallVisual.Source = BallColour;
 
             if (_settings.GameColourPrimaryValues != null)
                 GameColourPrimary = Color.FromRgb(_settings.GameColourPrimaryValues[0],
@@ -810,22 +817,38 @@ namespace BreakoutProj
             _settings.IsSoundEnabled = _isSoundEnabled;
 
             _settings.BallColour = BallColour;
-            
+
             if (GameColourPrimary != null)
+            {
+                GameColourPrimary.ToRgb(out byte PrimaryRed, out byte PrimaryGreen, out byte PrimaryBlue);
+
                 _settings.GameColourPrimaryValues =
-                    [GameColourPrimary.Red, GameColourPrimary.Green, GameColourPrimary.Blue];
+                    [PrimaryRed, PrimaryGreen, PrimaryBlue];
+            }
             
             if (GameColourSecondary != null)
+            {
+                GameColourSecondary.ToRgb(out byte SecondaryRed, out byte SecondaryGreen, out byte SecondaryBlue);
+
                 _settings.GameColourSecondaryValues =
-                    [GameColourSecondary.Red, GameColourSecondary.Green, GameColourSecondary.Blue];
-            
+                    [SecondaryRed, SecondaryGreen, SecondaryBlue];
+            }
+
             if (GameColourTertiaryActive != null)
+            {
+                GameColourTertiaryActive.ToRgb(out byte TertiaryActiveRed, out byte TertiaryActiveGreen, out byte TertiaryActiveBlue);
+
                 _settings.GameColourTertiaryActiveValues =
-                    [GameColourTertiaryActive.Red, GameColourTertiaryActive.Green, GameColourTertiaryActive.Blue];
-            
+                    [TertiaryActiveRed, TertiaryActiveGreen, TertiaryActiveBlue];
+            }
+
             if (GameColourTertiaryInactive != null)
+            {
+                GameColourTertiaryInactive.ToRgb(out byte TertiaryInactiveRed, out byte TertiaryInactiveGreen, out byte TertiaryInactiveBlue);
+
                 _settings.GameColourTertiaryInactiveValues =
-                    [GameColourTertiaryInactive.Red, GameColourTertiaryInactive.Green, GameColourTertiaryInactive.Blue];
+                    [TertiaryInactiveRed, TertiaryInactiveGreen, TertiaryInactiveBlue];
+            }
 
             try
             {
