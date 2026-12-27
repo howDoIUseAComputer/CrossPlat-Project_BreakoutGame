@@ -17,8 +17,8 @@ namespace BreakoutProj
         private double BallY { get; set; } = ballY;
         private double VelocityX { get; set; } = 1;
         private double VelocityY { get; set; } = 5;
-        private static double BallWidth => 16;
-        private static double BallHeight => 16;
+        private static byte BallWidth => 16;
+        private static byte BallHeight => 16;
         public Image BallVisual { get; } = new()
         {
             Source = ballColour,

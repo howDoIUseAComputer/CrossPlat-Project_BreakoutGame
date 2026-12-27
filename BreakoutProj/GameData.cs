@@ -6,13 +6,13 @@ public class GameData
     public int HighScore2 { get; set; }
     public int HighScore3 { get; set; }
 
-    public int LevelUnlocked { get; set; }
+    public byte LevelUnlocked { get; set; }
     public bool IsSoundEnabled { get; set; }
 
     public string? BallColour { get; set; }
-    public List<float>? GameColourPrimaryValues;
-    public List<float>? GameColourSecondaryValues;
-    public List<float>? GameColourTertiaryActiveValues;
-    public List<float>? GameColourTertiaryInactiveValues;
+    public List<byte>? GameColourPrimaryValues { get; set; }
+    public List<byte>? GameColourSecondaryValues { get; set; }
+    public List<byte>? GameColourTertiaryActiveValues { get; set; }
+    public List<byte>? GameColourTertiaryInactiveValues { get; set; }
 }
 
