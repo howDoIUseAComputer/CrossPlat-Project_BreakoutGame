@@ -100,7 +100,8 @@
                        Text="Level 2"
                        FontSize="15"
                        BackgroundColor="{Binding GameColourTertiaryInactive}"
-                       HorizontalOptions="Center">
+                       HorizontalOptions="Center"
+                       IsEnabled="False">
                     <Label.GestureRecognizers>
                         <TapGestureRecognizer Tapped="LevelButton_Clicked" />
                     </Label.GestureRecognizers>
@@ -109,7 +110,8 @@
                        Text="Level 3"
                        FontSize="15"
                        BackgroundColor="{Binding GameColourTertiaryInactive}"
-                       HorizontalOptions="Center">
+                       HorizontalOptions="Center"
+                       IsEnabled="False">
                     <Label.GestureRecognizers>
                         <TapGestureRecognizer Tapped="LevelButton_Clicked" />
                     </Label.GestureRecognizers>
