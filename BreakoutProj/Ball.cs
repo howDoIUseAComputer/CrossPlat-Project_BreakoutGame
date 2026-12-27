@@ -140,7 +140,7 @@ namespace BreakoutProj
 
         public void GoFasterHarder()
         {
-            if (VelocityX < 20)
+            if (VelocityX < 20 || VelocityX > -20)
             {
                 if (VelocityX > 0)
                     VelocityX++;
