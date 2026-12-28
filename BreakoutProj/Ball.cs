@@ -21,7 +21,7 @@ namespace BreakoutProj
         private static byte BallHeight => 16;
         public Image BallVisual { get; } = new()
         {
-            Source = ballColour,
+            Source = ballColour ?? "ball_r.png",
             WidthRequest = BallWidth,
             HeightRequest = BallHeight,
             Aspect = Aspect.Fill,
