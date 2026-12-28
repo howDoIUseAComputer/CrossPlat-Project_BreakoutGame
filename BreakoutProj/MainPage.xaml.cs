@@ -213,7 +213,7 @@ namespace BreakoutProj
         private void TimerTick(object? sender, EventArgs e)
         {
             // Check if the ball has reached its bounds
-            Ball.Bounce();
+            Ball?.Bounce();
             // Used for debugging, check collision between paddle and ball
             // ScoreLabel.Text = 
             //     Ball.GetBallHitBox().IntersectsWith(Paddle.GetPaddleHitBox()) 
@@ -226,7 +226,7 @@ namespace BreakoutProj
                 {
                     if (block.IsColliding())
                     {
-                        Ball.BounceNow();
+                        Ball?.BounceNow();
 
                         switch (block.BlockType)
                         {
@@ -363,11 +363,11 @@ namespace BreakoutProj
 
                         if (_points >= 6)
                         {
-                            Ball.GoFasterHarder();
+                            Ball?.GoFasterHarder();
                         }
                         else
                         {
-                            Ball.GoFaster();
+                            Ball?.GoFaster();
                         }
                     }
                 }
@@ -400,7 +400,7 @@ namespace BreakoutProj
             }
 
             // Move the ball
-            Ball.Slide();
+            Ball?.Slide();
             // Update the ball
             UpdateBallVisual();
 
@@ -456,8 +456,8 @@ namespace BreakoutProj
             GameTimer.Stop();
             GameSpent.Stop();
             // Reset ball and paddle
-            Ball.SlowDown(false);
-            Ball.RestartBallPos();
+            Ball?.SlowDown(false);
+            Ball?.RestartBallPos();
             Paddle.RestartPaddlePos();
             // Clear blocks
             foreach (var blockList in Blocks)
@@ -563,8 +563,11 @@ namespace BreakoutProj
 
         private void UpdateBallVisual()
         {
-            AbsoluteLayout.SetLayoutBounds(Ball.BallVisual, Ball.BallBounds);
-            AbsoluteLayout.SetLayoutBounds(Ball.BallShadingVisual, Ball.BallBounds);
+            if (Ball != null)
+            {
+                AbsoluteLayout.SetLayoutBounds(Ball.BallVisual, Ball.BallBounds);
+                AbsoluteLayout.SetLayoutBounds(Ball.BallShadingVisual, Ball.BallBounds);
+            }
         }
 
         private void UpdateBlockVisual()
@@ -581,42 +584,43 @@ namespace BreakoutProj
 
         private void MakeBlocks(List<List<Block>> blocksItem)
         {
-            for (byte i = 0; i < 4; i++)
-            {
-                for (byte j = 0; j < BlockColumnAmount; j++)
+            if (Ball != null)
+                for (byte i = 0; i < 4; i++)
                 {
-                    switch (i)
+                    for (byte j = 0; j < BlockColumnAmount; j++)
                     {
-                        case 0:
-                            blocksItem[i].Add(new Block(j * BlockXOffset,
-                                8 + i * BlockYOffset,
-                                "Block0.png",
-                                Ball.GetBallHitBox, i, j));
-                            break;
-                        case 1:
-                            blocksItem[i].Add(new Block(j * BlockXOffset,
-                                8 + i * BlockYOffset,
-                                "Block1.png",
-                                Ball.GetBallHitBox, i, j));
-                            break;
-                        case 2:
-                            blocksItem[i].Add(new Block(j * BlockXOffset,
-                                8 + i * BlockYOffset,
-                                "Block2.png",
-                                Ball.GetBallHitBox, i, j));
-                            break;
-                        case 3:
-                            blocksItem[i].Add(new Block(j * BlockXOffset,
-                                8 + i * BlockYOffset,
-                                "Block3.png",
-                                Ball.GetBallHitBox, i, j));
-                            break;
+                        switch (i)
+                        {
+                            case 0:
+                                blocksItem[i].Add(new Block(j * BlockXOffset,
+                                    8 + i * BlockYOffset,
+                                    "Block0.png",
+                                    Ball.GetBallHitBox, i, j));
+                                break;
+                            case 1:
+                                blocksItem[i].Add(new Block(j * BlockXOffset,
+                                    8 + i * BlockYOffset,
+                                    "Block1.png",
+                                    Ball.GetBallHitBox, i, j));
+                                break;
+                            case 2:
+                                blocksItem[i].Add(new Block(j * BlockXOffset,
+                                    8 + i * BlockYOffset,
+                                    "Block2.png",
+                                    Ball.GetBallHitBox, i, j));
+                                break;
+                            case 3:
+                                blocksItem[i].Add(new Block(j * BlockXOffset,
+                                    8 + i * BlockYOffset,
+                                    "Block3.png",
+                                    Ball.GetBallHitBox, i, j));
+                                break;
+                        }
                     }
+
+
+                    _blocksLeft = Blocks[0].Count + Blocks[1].Count + Blocks[2].Count + Blocks[3].Count;
                 }
-
-
-                _blocksLeft = Blocks[0].Count + Blocks[1].Count + Blocks[2].Count + Blocks[3].Count;
-            }
 
             foreach (var blockList in blocksItem)
             {
@@ -674,7 +678,7 @@ namespace BreakoutProj
             }
 
             // Total Blocks Calculated by BlockColumnAmount * 4 / 2, thus can be shortened to BlockColumnAmount*2
-            Ball.SlowDown(_blocksLeft <= BlockColumnAmount * 2);
+            Ball?.SlowDown(_blocksLeft <= BlockColumnAmount * 2);
         }
 
         private void PlayPaddleBonk()
@@ -685,62 +689,69 @@ namespace BreakoutProj
 
         private async void Settings_Clicked(object? sender, TappedEventArgs tappedEventArgs)
         {
-            if (sender == Settings)
+            try     // Rider complains that exceptions unhandled by async void will cause crashes
             {
-                Settings.IsVisible = false;
-                LevelSelect1.IsVisible = false;
-                LevelSelect2.IsVisible = false;
-                LevelSelect3.IsVisible = false;
-                MessageLabel.IsVisible = false;
-                LevelTimings.IsVisible = false;
+                if (sender == Settings)
+                {
+                    Settings.IsVisible = false;
+                    LevelSelect1.IsVisible = false;
+                    LevelSelect2.IsVisible = false;
+                    LevelSelect3.IsVisible = false;
+                    MessageLabel.IsVisible = false;
+                    LevelTimings.IsVisible = false;
 
-                SettingsMenu.IsVisible = true;
-            }
-            else if (sender == Settings1)
-            {
-                Settings1.Text = _isSoundEnabled ? "Enable Sound" : "Disable Sound";
-                
-                _isSoundEnabled = !_isSoundEnabled;
-                // Preferences.Default.Set("Sound", _isSoundEnabled);
-            }
-            else if (sender == Settings2)
-            {
-                if (!_confirmReset)
-                {
-                    Settings2.Text = "Are you sure?";
-                    _confirmReset = true;
+                    SettingsMenu.IsVisible = true;
                 }
-                else
+                else if (sender == Settings1)
                 {
-                    _confirmReset = false;
-                    File.Delete(Path.Combine(FileSystem.Current.AppDataDirectory, "User_settings.json"));
-                    // Loads in default file to reset active data
-                    await LoadSettings();
-                    if (!_loadFailed)
-                        Settings2.Text = "Data Deleted!";
+                    Settings1.Text = _isSoundEnabled ? "Enable Sound" : "Disable Sound";
+
+                    _isSoundEnabled = !_isSoundEnabled;
+                    // Preferences.Default.Set("Sound", _isSoundEnabled);
+                }
+                else if (sender == Settings2)
+                {
+                    if (!_confirmReset)
+                    {
+                        Settings2.Text = "Are you sure?";
+                        _confirmReset = true;
+                    }
                     else
                     {
-                        Settings2.Text = "Error reading Default file!";
-                        System.Diagnostics.Debug.WriteLine("The app couldn't read the default settings file " +
-                            "for some reason, try reinstalling!");
+                        _confirmReset = false;
+                        File.Delete(Path.Combine(FileSystem.Current.AppDataDirectory, "User_settings.json"));
+                        // Loads in default file to reset active data
+                        await LoadSettings();
+                        if (!_loadFailed)
+                            Settings2.Text = "Data Deleted!";
+                        else
+                        {
+                            Settings2.Text = "Error reading Default file!";
+                            System.Diagnostics.Debug.WriteLine("The app couldn't read the default settings file " +
+                                                               "for some reason, try reinstalling!");
+                        }
                     }
                 }
-            }
-            else if(sender == SettingsExit)
-            {
-                SettingsMenu.IsVisible = false;
-                Settings.IsVisible = true;
-                LevelSelect1.IsVisible = true;
-                LevelSelect2.IsVisible = true;
-                LevelSelect3.IsVisible = true;
-                MessageLabel.IsVisible = true;
-                LevelTimings.IsVisible = true;
-            }
+                else if (sender == SettingsExit)
+                {
+                    SettingsMenu.IsVisible = false;
+                    Settings.IsVisible = true;
+                    LevelSelect1.IsVisible = true;
+                    LevelSelect2.IsVisible = true;
+                    LevelSelect3.IsVisible = true;
+                    MessageLabel.IsVisible = true;
+                    LevelTimings.IsVisible = true;
+                }
 
-            if (!_loadFailed)
+                if (!_loadFailed)
+                {
+                    _ = SaveSettings(1);
+                    _ = SaveSettings(2);
+                }
+            }
+            catch (Exception ex)
             {
-                _ = SaveSettings(1);
-                _ = SaveSettings(2);
+                System.Diagnostics.Debug.WriteLine(ex.Message);
             }
         }
 
@@ -749,40 +760,41 @@ namespace BreakoutProj
             var colourPicker = (Picker)sender;
             var isBallOrGame = sender == Settings3;
             
-            switch (colourPicker.SelectedIndex, isGameOrBall: isBallOrGame)
-            {
-                case (0, true):
-                    Ball.BallVisual.Source = "ball_r.png";
-                    BallColour = "ball_r.png";
-                    break;
-                case (1, true):
-                    Ball.BallVisual.Source = "ball_g.png";
-                    BallColour = "ball_g.png";
-                    break;
-                case (2, true):
-                    Ball.BallVisual.Source = "ball_b.png";
-                    BallColour = "ball_b.png";
-                    break;
-                    
-                case (0, false):    // Blue
-                    GameColourPrimary = Color.FromRgb(100, 149, 237);
-                    GameColourSecondary = Color.FromRgb(0, 0, 128);
-                    GameColourTertiaryActive = Color.FromRgb(72, 61, 139);
-                    GameColourTertiaryInactive = Color.FromRgb(47, 79, 79);
-                    break;
-                case (1, false):    // Green
-                    GameColourPrimary = Color.FromRgb(100, 237, 149);
-                    GameColourSecondary = Color.FromRgb(0, 128, 0);
-                    GameColourTertiaryActive = Color.FromRgb(72, 139, 61);
-                    GameColourTertiaryInactive = Color.FromRgb(79, 79, 47);
-                    break;
-                case (2, false):    // Red
-                    GameColourPrimary = Color.FromRgb(237, 149, 100);
-                    GameColourSecondary = Color.FromRgb(128, 0, 0);
-                    GameColourTertiaryActive = Color.FromRgb(139, 61, 72);
-                    GameColourTertiaryInactive = Color.FromRgb(79, 47, 79);
-                    break;
-            }
+            if (Ball != null)
+                switch (colourPicker.SelectedIndex, isGameOrBall: isBallOrGame)
+                {
+                    case (0, true):
+                        Ball.BallVisual.Source = "ball_r.png";
+                        BallColour = "ball_r.png";
+                        break;
+                    case (1, true):
+                        Ball.BallVisual.Source = "ball_g.png";
+                        BallColour = "ball_g.png";
+                        break;
+                    case (2, true):
+                        Ball.BallVisual.Source = "ball_b.png";
+                        BallColour = "ball_b.png";
+                        break;
+                        
+                    case (0, false):    // Blue
+                        GameColourPrimary = Color.FromRgb(100, 149, 237);
+                        GameColourSecondary = Color.FromRgb(0, 0, 128);
+                        GameColourTertiaryActive = Color.FromRgb(72, 61, 139);
+                        GameColourTertiaryInactive = Color.FromRgb(47, 79, 79);
+                        break;
+                    case (1, false):    // Green
+                        GameColourPrimary = Color.FromRgb(100, 237, 149);
+                        GameColourSecondary = Color.FromRgb(0, 128, 0);
+                        GameColourTertiaryActive = Color.FromRgb(72, 139, 61);
+                        GameColourTertiaryInactive = Color.FromRgb(79, 79, 47);
+                        break;
+                    case (2, false):    // Red
+                        GameColourPrimary = Color.FromRgb(237, 149, 100);
+                        GameColourSecondary = Color.FromRgb(128, 0, 0);
+                        GameColourTertiaryActive = Color.FromRgb(139, 61, 72);
+                        GameColourTertiaryInactive = Color.FromRgb(79, 47, 79);
+                        break;
+                }
 
             if (!_loadFailed)
             {
