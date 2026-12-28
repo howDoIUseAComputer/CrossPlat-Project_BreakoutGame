@@ -47,7 +47,9 @@
                         BackgroundColor="{Binding GameColourSecondary}"
                         WidthRequest="450"
                         HeightRequest="800"
-                        IsClippedToBounds="True">
+                        IsClippedToBounds="True"
+                        IsEnabled="False"
+                        IsVisible="False">
 
             <AbsoluteLayout.GestureRecognizers>
                 <PointerGestureRecognizer PointerMoved="GameArea_Pointer" />
@@ -191,6 +193,14 @@
                 </VerticalStackLayout>
             </VerticalStackLayout>
         </AbsoluteLayout>
+
+        <Label x:Name="EmergencyLabel"
+               Text="Error loading Save file, please restart!"
+               FontSize="30"
+               HorizontalOptions="Center"
+               VerticalOptions="Center"
+               IsVisible="False"
+               InputTransparent="True"/>
     </VerticalStackLayout>
 </ContentPage>
 
