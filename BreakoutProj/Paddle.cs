@@ -4,8 +4,8 @@
     {
         private double X { get; set; } = x;
         private double Y { get; set; } = y;
-        private static byte Width => 160;
-        private static byte Height => 24;
+        private static double Width => 160;
+        private static double Height => 24;
         public Image Visual { get; private set; } = new()
         {
             Source = "paddle.png",
