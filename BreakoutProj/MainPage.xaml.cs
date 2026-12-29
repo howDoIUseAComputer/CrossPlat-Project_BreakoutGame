@@ -3,11 +3,16 @@ using Plugin.Maui.Audio;
 
 namespace BreakoutProj
 {
-
     public partial class MainPage : ContentPage
     {
-        private bool _gamePlaying, _isGameOver, _isGameWin, 
-            _levelSelected, _continueClicked, _isSoundEnabled, _isPaused, _confirmReset,
+        private bool _gamePlaying,
+            _isGameOver,
+            _isGameWin,
+            _levelSelected,
+            _continueClicked,
+            _isSoundEnabled,
+            _isPaused,
+            _confirmReset,
             _loadFailed;
 
         private int _blocksLeft;
@@ -25,6 +30,7 @@ namespace BreakoutProj
         private List<Block> BlocksToRemove { get; }
 
         private Rect StartSceneSize { get; }
+
         private string? BallColour
         {
             get;
@@ -54,6 +60,7 @@ namespace BreakoutProj
                 OnPropertyChanged();
             }
         }
+
         // For level buttons
         public Color? GameColourTertiaryActive
         {
@@ -64,6 +71,7 @@ namespace BreakoutProj
                 OnPropertyChanged();
             }
         }
+
         public Color? GameColourTertiaryInactive
         {
             get;
@@ -73,11 +81,11 @@ namespace BreakoutProj
                 OnPropertyChanged();
             }
         }
-        
+
         // JSON file management
         private static readonly JsonSerializerOptions JsonOptions =
-            new JsonSerializerOptions {  WriteIndented = true };
-        
+            new JsonSerializerOptions { WriteIndented = true };
+
         // Fallback in case User_settings.json does not exist
         private const string DefaultSettingsFile = "User_settings_default.json";
 
@@ -87,7 +95,7 @@ namespace BreakoutProj
         public MainPage()
         {
             InitializeComponent();
-            
+
             BindingContext = this;
 
             // Fallbacks
@@ -95,7 +103,7 @@ namespace BreakoutProj
             _bestScore1 = 999;
             _bestScore2 = 999;
             _bestScore3 = 999;
-            
+
             // Set fallback background and ball colours
             GameColourPrimary ??= new Color(100, 149, 237);
             GameColourSecondary ??= new Color(0, 0, 128);
@@ -108,7 +116,7 @@ namespace BreakoutProj
             _ = LoadSettings();
 
             // Check device format (Mobile or PC) and set screenspace accordingly
-            if (DeviceTypeFinder.FindDeviceFormat() == 0)
+            if (DeviceInfo.Current.Idiom == DeviceIdiom.Desktop)
             {
                 GameArea.WidthRequest = 792;
                 GameArea.HeightRequest = 450;
@@ -119,7 +127,7 @@ namespace BreakoutProj
 
                 BlockColumnAmount = 22;
             }
-            else if (DeviceTypeFinder.FindDeviceFormat() == 1)
+            else if (DeviceInfo.Current.Idiom == DeviceIdiom.Phone || DeviceInfo.Current.Idiom == DeviceIdiom.Tablet)
             {
                 GameArea.WidthRequest = 360;
                 GameArea.HeightRequest = 640;
@@ -132,7 +140,7 @@ namespace BreakoutProj
             }
 
             // Make paddle
-            Paddle = new Paddle(160, GameArea.HeightRequest - 64);
+            Paddle = new Paddle(GameArea.WidthRequest / 2, GameArea.HeightRequest - 64);
             GameArea.Children.Add(Paddle.Visual);
             UpdatePaddleVisual();
             _ = SetupPaddleSound();
@@ -183,14 +191,15 @@ namespace BreakoutProj
             _levelSelected = true;
             MessageLabel.IsVisible = true;
             LevelTimings.IsVisible = false;
-            
+
             GameArea.SetBinding(BackgroundColorProperty,
                 static (MainPage mainPage) => mainPage.GameColourSecondary);
             Paddle.Visual.IsVisible = true;
             Ball?.BallVisual.IsVisible = true;
             Ball?.BallShadingVisual.IsVisible = true;
-
-            // MakeBlocks(Blocks);
+            
+            ContinueButton.IsVisible = false;
+            MainMenuButton.IsVisible = false;
         }
 
         private void GameArea_Tapped(object sender, TappedEventArgs e)
@@ -198,20 +207,7 @@ namespace BreakoutProj
             // Show the level, then start the game, but only after level is selected/continue is clicked
             if (!_gamePlaying && (_levelSelected || _continueClicked) && !_isPaused)
             {
-                switch (_level)
-                {
-                    case 1:
-                        GameTitle.Text = "Level 1";
-                        break;
-
-                    case 2:
-                        GameTitle.Text = "Level 2";
-                        break;
-
-                    case 3:
-                        GameTitle.Text = "Level 3";
-                        break;
-                }
+                GameTitle.Text = $"Level {_level}";
                 StartGame();
             }
         }
@@ -230,9 +226,9 @@ namespace BreakoutProj
             {
                 foreach (var block in blockList)
                 {
-                    if (block.IsColliding())
+                    if (block.IsColliding() && !BlocksToRemove.Contains(block))
                     {
-                        Ball?.BounceNow(block.Y <= Ball.GetYPos());
+                        Ball?.BounceNow(block.Y-8 <= Ball.GetYPos());
 
                         switch (block.BlockType)
                         {
@@ -248,10 +244,11 @@ namespace BreakoutProj
                                     BlocksToRemove.Add(block);
                                     _points++;
                                 }
+
                                 break;
                             case 6:
                                 // check right
-                                if(blockList.IndexOf(block) + 1 <= (blockList.Count-1))
+                                if (blockList.IndexOf(block) + 1 <= (blockList.Count - 1))
                                     if (blockList[blockList.IndexOf(block) + 1].Col == block.Col + 1)
                                     {
                                         GameArea.Remove(blockList[blockList.IndexOf(block) + 1].Visual);
@@ -265,25 +262,8 @@ namespace BreakoutProj
                                         }
                                     }
 
-                                //if (Blocks.IndexOf(block) + 1 < Blocks.Count)
-                                //{
-                                //    if (Blocks[Blocks.IndexOf(block) + 1].Col == block.Col + 1 &&
-                                //       Blocks[Blocks.IndexOf(block)].Row == block.Row)
-                                //    {
-                                //        GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Visual);
-                                //        GameArea.Remove(Blocks[Blocks.IndexOf(block) + 1].Overlay);
-
-                                //        if (!BlocksToRemove.Contains(Blocks[Blocks.IndexOf(block) + 1]))
-                                //        {
-                                //            BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) + 1]);
-
-                                //            _points++;
-                                //        }
-                                //    }
-                                //}
-
                                 // check left
-                                if(blockList.IndexOf(block) - 1 >= 0)
+                                if (blockList.IndexOf(block) - 1 >= 0)
                                     if (blockList[blockList.IndexOf(block) - 1].Col == block.Col - 1)
                                     {
                                         GameArea.Remove(blockList[blockList.IndexOf(block) - 1].Visual);
@@ -297,26 +277,9 @@ namespace BreakoutProj
                                         }
                                     }
 
-                                //if (Blocks.IndexOf(block) - 1 >= 0)
-                                //{
-                                //    if (Blocks[Blocks.IndexOf(block) - 1].Col == block.Col - 1 &&
-                                //       Blocks[Blocks.IndexOf(block)].Row == block.Row)
-                                //    {
-                                //        GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Visual);
-                                //        GameArea.Remove(Blocks[Blocks.IndexOf(block) - 1].Overlay);
-
-                                //        if (!BlocksToRemove.Contains(Blocks[Blocks.IndexOf(block) - 1]))
-                                //        {
-                                //            BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - 1]);
-
-                                //            _points++;
-                                //        }
-                                //    }
-                                //}
-
                                 // check up
-                                if(Blocks.IndexOf(blockList) - 1 >= 0)
-                                    foreach(var blockAbove in Blocks[Blocks.IndexOf(blockList) - 1])
+                                if (Blocks.IndexOf(blockList) - 1 >= 0)
+                                    foreach (var blockAbove in Blocks[Blocks.IndexOf(blockList) - 1])
                                         if (blockAbove.Col == block.Col)
                                         {
                                             GameArea.Remove(blockAbove.Visual);
@@ -330,23 +293,6 @@ namespace BreakoutProj
                                             }
                                         }
 
-                                //if (Blocks.IndexOf(block) > BlockColumnAmount)
-                                //{
-                                //    if (Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Row == block.Row - 1 &&
-                                //       Blocks[Blocks.IndexOf(block)].Col == block.Col)
-                                //    {
-                                //        GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Visual);
-                                //        GameArea.Remove(Blocks[Blocks.IndexOf(block) - BlockColumnAmount].Overlay);
-
-                                //        if (!BlocksToRemove.Contains(Blocks[Blocks.IndexOf(block) - BlockColumnAmount]))
-                                //        {
-                                //            BlocksToRemove.Add(Blocks[Blocks.IndexOf(block) - BlockColumnAmount]);
-
-                                //            _points++;
-                                //        }
-                                //    }
-                                //}
-
                                 GameArea.Remove(block.Visual);
                                 GameArea.Remove(block.Overlay);
 
@@ -356,6 +302,7 @@ namespace BreakoutProj
 
                                     _points++;
                                 }
+
                                 break;
                             case 7:
                             case 8:
@@ -365,7 +312,7 @@ namespace BreakoutProj
                         }
 
 
-                        ScoreLabel.Text = $"Blocks Left: {BlockColumnAmount * 4 - _points}";
+                        ScoreLabel.Text = $"Blocks left: {BlockColumnAmount * 4 - _points}";
 
                         if (_points >= 6)
                         {
@@ -389,9 +336,6 @@ namespace BreakoutProj
                 Blocks[2].Remove(blockToRemove);
                 Blocks[3].Remove(blockToRemove);
             }
-
-            //foreach (var block in BlocksToRemove)
-            //    Blocks.Remove(block);
 
             BlocksToRemove.Clear();
 
@@ -432,27 +376,28 @@ namespace BreakoutProj
         private void StartGame()
         {
             // Setup a bunch of things
-            
+
             _continueClicked = false;
             _levelSelected = false;
-            
+
             ContinueButton.IsVisible = false;
             MainMenuButton.IsVisible = false;
 
             ScoreLabel.IsVisible = true;
-            TimeAndHighScore.IsVisible = true;
             _isGameOver = false;
             RestartGame();
+            TimeAndHighScore.IsVisible = true;
             _timeSpent = 0;
+            TimeSpent.Text = "Time: 0";
             ScoreLabel.Text = $"Blocks left: {BlockColumnAmount * 4}";
             GameTimer.Start();
             GameSpent.Start();
             StartLabel.IsVisible = false;
             PauseButton.IsVisible = true;
             _gamePlaying = true;
-            
+
             MakeBlocks(Blocks);
-            
+
             UpdateBlockVisual();
         }
 
@@ -468,6 +413,7 @@ namespace BreakoutProj
             Ball?.SlowDown(false);
             Ball?.RestartBallPos();
             Paddle.RestartPaddlePos();
+            UpdatePaddleVisual();
             // Clear blocks
             foreach (var blockList in Blocks)
             {
@@ -502,7 +448,6 @@ namespace BreakoutProj
 
                 ContinueButton.IsVisible = true;
                 MainMenuButton.IsVisible = true;
-                _isGameOver = false;
             }
             // On success
             else if (_isGameWin)
@@ -510,48 +455,42 @@ namespace BreakoutProj
                 _strikes = 0;
                 ContinueButton.Text = "Next Level";
                 StartLabel.IsVisible = true;
-                
+
                 if (_timeSpent < _bestScore1 && _level == 1)
                 {
                     _bestScore1 = _timeSpent;
-                    // Preferences.Default.Set("HighScore1", _bestScore1);
                 }
 
                 if (_timeSpent < _bestScore2 && _level == 2)
                 {
                     _bestScore2 = _timeSpent;
-                    // Preferences.Default.Set("HighScore2", _bestScore2);
                 }
 
                 if (_timeSpent < _bestScore3 && _level == 3)
                 {
                     _bestScore3 = _timeSpent;
-                    // Preferences.Default.Set("HighScore3", _bestScore3);
                 }
-                
+
                 switch (_level)
                 {
                     case 0:
                     case 1:
                         MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore1}";
-                        // _level++;
-                        if(_levelUnlocked <= 1)
+                        if (_levelUnlocked <= 1)
                             _levelUnlocked++;
-                        
-                        HighestScore.Text =  $"Level 2 Shortest Time: {_bestScore2}";
+
+                        HighestScore.Text = $"Level 2 Shortest Time: {_bestScore2}";
                         break;
                     case 2:
                         MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore2}";
-                        // _level++;
                         if (_levelUnlocked == 2)
                             _levelUnlocked++;
-                        
+
                         HighestScore.Text = $"Level 3 Shortest Time: {_bestScore3}";
                         break;
                     case 3:
                         MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore3}";
-                        // _levelUnlocked++;
-                        
+
                         HighestScore.Text = $"Level 3 Shortest Time: {_bestScore3}";
                         break;
                 }
@@ -563,8 +502,7 @@ namespace BreakoutProj
 
                 MainMenuButton.IsVisible = true;
 
-                // Preferences.Default.Set("LevelUnlocked", _levelUnlocked);
-                if(!_loadFailed)
+                if (!_loadFailed)
                     _ = SaveSettings(0);
                 UnlockLevels();
             }
@@ -643,9 +581,9 @@ namespace BreakoutProj
 
             foreach (var blockList in blocksItem)
             {
-                foreach(var block in blockList)
+                foreach (var block in blockList)
                 {
-                    switch(_level)
+                    switch (_level)
                     {
                         case 1:
                             while (block.BlockType >= 7)
@@ -661,8 +599,9 @@ namespace BreakoutProj
                     GameArea.Children.Add(block.Visual);
 
                     AssignBlockIcon(block, _level);
-                }    
+                }
             }
+
             UpdateBlockVisual();
         }
 
@@ -675,7 +614,7 @@ namespace BreakoutProj
                     block.Overlay.Source = "explosive_icon.png";
                     GameArea.Children.Add(block.Overlay);
                     break;
-                        
+
                 case (7, 2):
                 case (7, 3):
                 case (8, 2):
@@ -702,13 +641,13 @@ namespace BreakoutProj
 
         private void PlayPaddleBonk()
         {
-            if(_isSoundEnabled)
+            if (_isSoundEnabled)
                 _paddleSound?.Play();
         }
 
         private async void Settings_Clicked(object? sender, TappedEventArgs tappedEventArgs)
         {
-            try     // Rider complains that exceptions unhandled by async void will cause crashes
+            try // Rider complains that exceptions unhandled by async void will cause crashes
             {
                 if (sender == Settings)
                 {
@@ -726,7 +665,6 @@ namespace BreakoutProj
                     Settings1.Text = _isSoundEnabled ? "Enable Sound" : "Disable Sound";
 
                     _isSoundEnabled = !_isSoundEnabled;
-                    // Preferences.Default.Set("Sound", _isSoundEnabled);
                 }
                 else if (sender == Settings2)
                 {
@@ -741,6 +679,11 @@ namespace BreakoutProj
                         File.Delete(Path.Combine(FileSystem.Current.AppDataDirectory, "User_settings.json"));
                         // Loads in default file to reset active data
                         await LoadSettings();
+
+                        if (Settings3.SelectedItem != null)
+                            Settings3.SelectedItem = null;
+                        if (Settings4.SelectedItem != null)
+                            Settings4.SelectedItem = null;
                         if (!_loadFailed)
                             Settings2.Text = "Data Deleted!";
                         else
@@ -758,8 +701,13 @@ namespace BreakoutProj
                     LevelSelect1.IsVisible = true;
                     LevelSelect2.IsVisible = true;
                     LevelSelect3.IsVisible = true;
-                    MessageLabel.IsVisible = true;
                     LevelTimings.IsVisible = true;
+                    if (_confirmReset)
+                    {
+                        _confirmReset = false;
+                    }
+
+                    Settings2.Text = "Reset Data";
                 }
 
                 if (!_loadFailed)
@@ -778,7 +726,7 @@ namespace BreakoutProj
         {
             var colourPicker = (Picker)sender;
             var isBallOrGame = sender == Settings3;
-            
+
             if (Ball != null)
                 switch (colourPicker.SelectedIndex, isGameOrBall: isBallOrGame)
                 {
@@ -794,20 +742,20 @@ namespace BreakoutProj
                         Ball.BallVisual.Source = "ball_b.png";
                         BallColour = "ball_b.png";
                         break;
-                        
-                    case (0, false):    // Blue
+
+                    case (0, false): // Blue
                         GameColourPrimary = Color.FromRgb(100, 149, 237);
                         GameColourSecondary = Color.FromRgb(0, 0, 128);
                         GameColourTertiaryActive = Color.FromRgb(72, 61, 139);
                         GameColourTertiaryInactive = Color.FromRgb(47, 79, 79);
                         break;
-                    case (1, false):    // Green
+                    case (1, false): // Green
                         GameColourPrimary = Color.FromRgb(100, 237, 149);
                         GameColourSecondary = Color.FromRgb(0, 128, 0);
                         GameColourTertiaryActive = Color.FromRgb(72, 139, 61);
                         GameColourTertiaryInactive = Color.FromRgb(79, 79, 47);
                         break;
-                    case (2, false):    // Red
+                    case (2, false): // Red
                         GameColourPrimary = Color.FromRgb(237, 149, 100);
                         GameColourSecondary = Color.FromRgb(128, 0, 0);
                         GameColourTertiaryActive = Color.FromRgb(139, 61, 72);
@@ -820,18 +768,8 @@ namespace BreakoutProj
                 _ = SaveSettings(1);
                 _ = SaveSettings(2);
             }
-
-                // if (isBallOrGame)
-                //     Preferences.Default.Set("BallColour", BallColour);
-                // else
-                // {
-                //     Preferences.Default.Set("PrimaryColour", GameColourPrimary);
-                //     Preferences.Default.Set("SecondaryColour", GameColourSecondary);
-                //     Preferences.Default.Set("TertiaryActiveColour", GameColourTertiaryActive);
-                //     Preferences.Default.Set("TertiaryInactiveColour", GameColourTertiaryInactive);
-                // }
         }
-        
+
         private void PauseButton_Clicked(object sender, EventArgs e)
         {
             if (_gamePlaying)
@@ -854,6 +792,8 @@ namespace BreakoutProj
 
         private void ContinueButton_Clicked(object sender, EventArgs e)
         {
+            MessageLabel.Text = "Tap/Click to start";
+
             // Just in case
             if (_level < 3 && _isGameWin)
             {
@@ -866,28 +806,40 @@ namespace BreakoutProj
                 // Continue without changing the level
                 _continueClicked = true;
             }
-            
-            switch(_level)
+
+            switch (_level)
             {
                 case 0:
                 case 1:
                     GameTitle.Text = "Level 1";
                     HighestScore.Text = $"Level 1 Shortest Time: {_bestScore1}";
+
+                    _isGameWin = false;
+                    _isGameOver = false;
+
+                    LevelButton_Clicked(LevelSelect1, (TappedEventArgs)e);
                     break;
 
                 case 2:
                     GameTitle.Text = "Level 2";
                     HighestScore.Text = $"Level 2 Shortest Time: {_bestScore2}";
+
+                    _isGameWin = false;
+                    _isGameOver = false;
+
+                    LevelButton_Clicked(LevelSelect2, (TappedEventArgs)e);
                     break;
-                    
+
                 case 3:
                     GameTitle.Text = "Level 3";
                     HighestScore.Text = $"Level 3 Shortest Time: {_bestScore3}";
+
+                    _isGameWin = false;
+                    _isGameOver = false;
+
+                    LevelButton_Clicked(LevelSelect3, (TappedEventArgs)e);
                     break;
             }
-            
-            _isGameWin = false;
-            StartGame();
         }
 
         private void ExitButton_Clicked(object sender, EventArgs e)
@@ -895,11 +847,11 @@ namespace BreakoutProj
             // Basically just undo LevelButton_Clicked, most other stuff is reset when RestartGame is called
             GameArea.SetBinding(BackgroundColorProperty,
                 static (MainPage mainPage) => mainPage.GameColourPrimary);
-            
+
             Paddle.Visual.IsVisible = false;
             Ball?.BallVisual.IsVisible = false;
             Ball?.BallShadingVisual.IsVisible = false;
-            
+
             LevelSelect1.IsVisible = true;
             LevelSelect2.IsVisible = true;
             LevelSelect3.IsVisible = true;
@@ -915,6 +867,14 @@ namespace BreakoutProj
             MainMenuButton.IsVisible = false;
 
             GameTitle.Text = "BreakOut!";
+
+            _isGameWin = false;
+
+            LevelTimings.Text = $"Level 1 Shortest Time: {_bestScore1} seconds\n" +
+                                $"Level 2 Shortest Time: {_bestScore2} seconds\n" +
+                                $"Level 3 Shortest Time: {_bestScore3} seconds";
+
+            MessageLabel.Text = "Tap/Click to start";
         }
 
         private void UnlockLevels()
@@ -965,7 +925,7 @@ namespace BreakoutProj
                 BallMiss,
                 PlayPaddleBonk,
                 BallColour
-                );
+            );
             GameArea.Children.Add(Ball.BallVisual);
             GameArea.Children.Add(Ball.BallShadingVisual);
             UpdateBallVisual();
@@ -993,6 +953,7 @@ namespace BreakoutProj
                     }
 
                     _settings.IsFileLoaded = true;
+                    // For debugging a scenario where _fileName doesn't load
                     //throw new Exception();
                 }
                 catch (Exception ex)
@@ -1017,6 +978,7 @@ namespace BreakoutProj
                     unreadJson.Close();
 
                     _settings.IsFileLoaded = true;
+                    // For debugging a scenario where DefaultSettingsFile doesn't load
                     //throw new Exception();
                 }
                 catch (Exception ex)
@@ -1029,35 +991,35 @@ namespace BreakoutProj
             _bestScore1 = _settings.HighScore1;
             _bestScore2 = _settings.HighScore2;
             _bestScore3 = _settings.HighScore3;
-            
+
             _levelUnlocked = _settings.LevelUnlocked;
             _isSoundEnabled = _settings.IsSoundEnabled;
             Settings1.Text = _isSoundEnabled ? "Disable Sound" : "Enable Sound";
-            
+
             HighestScore.Text = $"Level 1 Shortest Time: {_bestScore1} seconds";
-        
+
             LevelTimings.Text = $"Level 1 Shortest Time: {_bestScore1} seconds\n" +
                                 $"Level 2 Shortest Time: {_bestScore2} seconds\n" +
                                 $"Level 3 Shortest Time: {_bestScore3} seconds";
-            
+
             BallColour = _settings.BallColour;
             Ball?.BallVisual.Source = BallColour;
 
             if (_settings.GameColourPrimaryValues != null)
                 GameColourPrimary = Color.FromRgb(_settings.GameColourPrimaryValues[0],
                     _settings.GameColourPrimaryValues[1], _settings.GameColourPrimaryValues[2]);
-            
+
             if (_settings.GameColourSecondaryValues != null)
-                GameColourSecondary = Color.FromRgb(_settings.GameColourSecondaryValues[0], 
+                GameColourSecondary = Color.FromRgb(_settings.GameColourSecondaryValues[0],
                     _settings.GameColourSecondaryValues[1], _settings.GameColourSecondaryValues[2]);
-            
+
             if (_settings.GameColourTertiaryActiveValues != null)
-                GameColourTertiaryActive = Color.FromRgb(_settings.GameColourTertiaryActiveValues[0], 
-                    _settings.GameColourTertiaryActiveValues[1],  _settings.GameColourTertiaryActiveValues[2]);
-            
-            if(_settings.GameColourTertiaryInactiveValues != null)
-                GameColourTertiaryInactive = Color.FromRgb(_settings.GameColourTertiaryInactiveValues[0], 
-                    _settings.GameColourTertiaryInactiveValues[1],  _settings.GameColourTertiaryInactiveValues[2]);
+                GameColourTertiaryActive = Color.FromRgb(_settings.GameColourTertiaryActiveValues[0],
+                    _settings.GameColourTertiaryActiveValues[1], _settings.GameColourTertiaryActiveValues[2]);
+
+            if (_settings.GameColourTertiaryInactiveValues != null)
+                GameColourTertiaryInactive = Color.FromRgb(_settings.GameColourTertiaryInactiveValues[0],
+                    _settings.GameColourTertiaryInactiveValues[1], _settings.GameColourTertiaryInactiveValues[2]);
 
             UnlockLevels();
 
@@ -1075,14 +1037,14 @@ namespace BreakoutProj
                 EmergencyLabel.IsVisible = true;
             }
 
-            if (_settings.IsFileLoaded == false)
+            if (!_settings.IsFileLoaded)
                 _settings.IsFileLoaded = true;
         }
 
-        // settingsOrScore is true(settings) or false(score)
+        // whatToSave is scores & levels(0), most settings(1), and ballColour(2)
         private async Task SaveSettings(byte whatToSave)
         {
-            switch(whatToSave)
+            switch (whatToSave)
             {
                 case 0:
                     _settings.HighScore1 = _bestScore1;
@@ -1112,7 +1074,8 @@ namespace BreakoutProj
 
                     if (GameColourTertiaryActive != null)
                     {
-                        GameColourTertiaryActive.ToRgb(out var tertiaryActiveRed, out var tertiaryActiveGreen, out var tertiaryActiveBlue);
+                        GameColourTertiaryActive.ToRgb(out var tertiaryActiveRed, out var tertiaryActiveGreen,
+                            out var tertiaryActiveBlue);
 
                         _settings.GameColourTertiaryActiveValues =
                             [tertiaryActiveRed, tertiaryActiveGreen, tertiaryActiveBlue];
@@ -1120,11 +1083,13 @@ namespace BreakoutProj
 
                     if (GameColourTertiaryInactive != null)
                     {
-                        GameColourTertiaryInactive.ToRgb(out var tertiaryInactiveRed, out var tertiaryInactiveGreen, out var tertiaryInactiveBlue);
+                        GameColourTertiaryInactive.ToRgb(out var tertiaryInactiveRed, out var tertiaryInactiveGreen,
+                            out var tertiaryInactiveBlue);
 
                         _settings.GameColourTertiaryInactiveValues =
                             [tertiaryInactiveRed, tertiaryInactiveGreen, tertiaryInactiveBlue];
                     }
+
                     break;
 
                 case 2:
@@ -1143,30 +1108,5 @@ namespace BreakoutProj
                 System.Diagnostics.Debug.WriteLine(ex.Message);
             }
         }
-
-        // private void LoadPreferences()
-        // {
-        //     _bestScore1 = Preferences.Default.Get("HighScore1", 999);
-        //     _bestScore2 = Preferences.Default.Get("HighScore2", 999);
-        //     _bestScore3 = Preferences.Default.Get("HighScore3", 999);
-        //
-        //     _levelUnlocked = Preferences.Default.Get("LevelUnlocked", 1);
-        //     _isSoundEnabled = Preferences.Default.Get("Sound", true);
-        //     Settings1.Text = _isSoundEnabled ? "Disable Sound" : "Enable Sound";
-        //
-        //     HighestScore.Text = $"Level 1 Shortest Time: {_bestScore1} seconds";
-        //
-        //     LevelTimings.Text = $"Level 1 Shortest Time: {_bestScore1} seconds\n" +
-        //                         $"Level 2 Shortest Time: {_bestScore2} seconds\n" +
-        //                         $"Level 3 Shortest Time: {_bestScore3} seconds";
-        //     
-        //     // Ball Colour
-        //     BallColour = Preferences.Default.Get("BallColour", "ball_r.png");
-        //     
-        //     GameColourPrimary = Preferences.Default.Get("PrimaryColour", Color.FromRgba(100, 149, 237, 255));
-        //     GameColourSecondary = Preferences.Default.Get("SecondaryColour", Color.FromRgba(0, 0, 128, 255));
-        //     GameColourTertiaryActive =  Preferences.Default.Get("TertiaryActiveColour", Color.FromRgba(72, 61, 139, 255));
-        //     GameColourTertiaryInactive = Preferences.Default.Get("TertiaryInactiveColour" , Color.FromRgba(47, 79, 79, 255));
-        // }
     }
 }
