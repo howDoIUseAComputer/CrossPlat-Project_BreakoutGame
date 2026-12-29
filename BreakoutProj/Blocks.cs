@@ -43,6 +43,6 @@ public class Block(double x,
     
     public void RandomizeBlockType()
     {
-        BlockType = Rand.Next(0, 8);
+        BlockType = Rand.Next(0, 9);
     }
 }
