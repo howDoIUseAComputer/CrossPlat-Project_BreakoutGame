@@ -7,7 +7,7 @@ public class Block(double x,
     byte onRow, byte onCol)
 {
     private double X { get; } = x;
-    private double Y { get; } = y;
+    public double Y { get; } = y;
     private static byte Width => 36;
     private static byte Height => 16;
     public readonly byte Row = onRow, Col = onCol;
