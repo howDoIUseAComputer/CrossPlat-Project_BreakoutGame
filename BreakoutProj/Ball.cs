@@ -1,5 +1,3 @@
-using Plugin.Maui.Audio;
-
 namespace BreakoutProj
 {
     public class Ball(double ballX,
@@ -115,14 +113,17 @@ namespace BreakoutProj
             }
         }
 
-        public void BounceNow()
+        public void BounceNow(bool isAboveBlock)
         {
             if (VelocityX > 0)
                 VelocityX = Math.Abs(VelocityX);
             else
                 VelocityX = -Math.Abs(VelocityX);
 
-            VelocityY = Math.Abs(VelocityY);
+            if (isAboveBlock)
+                VelocityY = Math.Abs(VelocityY);
+            else
+                VelocityY = -Math.Abs(VelocityY);
         }
         public Rect GetBallHitBox()
         {
@@ -142,7 +143,7 @@ namespace BreakoutProj
 
         public void GoFasterHarder()
         {
-            if (VelocityX < 20 || VelocityX > -20)
+            if (VelocityX is < 20 and > -20)
             {
                 if (VelocityX > 0)
                     VelocityX++;
@@ -150,7 +151,7 @@ namespace BreakoutProj
                     VelocityX--;
             }
 
-            if (VelocityY < 20)
+            if (VelocityY is < 20 and > -20)
             {
                 if (VelocityY > 0)
                     VelocityY++;
