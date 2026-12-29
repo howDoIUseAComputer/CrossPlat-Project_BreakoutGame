@@ -13,7 +13,8 @@
             HeightRequest = Height,
             Aspect = Aspect.Fill,
             ZIndex = 3,
-            InputTransparent = true
+            InputTransparent = true,
+            IsVisible = false
         };
 
         private readonly double _startX = x;

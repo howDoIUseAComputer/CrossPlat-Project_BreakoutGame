@@ -26,7 +26,8 @@ namespace BreakoutProj
             HeightRequest = BallHeight,
             Aspect = Aspect.Fill,
             ZIndex = 3,
-            InputTransparent = true
+            InputTransparent = true,
+            IsVisible = false
         };
 
         public Image BallShadingVisual { get; private set; } = new()
@@ -36,7 +37,8 @@ namespace BreakoutProj
             HeightRequest = BallHeight,
             Aspect = Aspect.Fill,
             ZIndex = 4,
-            InputTransparent = true
+            InputTransparent = true,
+            IsVisible = false
         };
 
         private readonly double _startX = ballX;

@@ -44,7 +44,7 @@
 
         <!-- The game area -->
         <AbsoluteLayout x:Name="GameArea"
-                        BackgroundColor="{Binding GameColourSecondary}"
+                        BackgroundColor="{Binding GameColourPrimary}"
                         WidthRequest="450"
                         HeightRequest="800"
                         IsClippedToBounds="True"
@@ -86,6 +86,33 @@
                        BackgroundColor="{Binding GameColourPrimary}"
                        HorizontalTextAlignment="Center"
                        VerticalTextAlignment="Center"/>
+                <!-- Continue / Back to Main Menu -->
+                <Label/>
+                <Label x:Name="ContinueButton"
+                       Text="Next Level"
+                       FontSize="20"
+                       TextColor="White"
+                       BackgroundColor="{Binding GameColourPrimary}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       IsVisible="False">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="ContinueButton_Clicked"></TapGestureRecognizer>
+                    </Label.GestureRecognizers>
+                </Label>
+                <Label/>
+                <Label x:Name="MainMenuButton"
+                       Text="Back to Main Menu"
+                       FontSize="20"
+                       TextColor="White"
+                       BackgroundColor="{Binding GameColourPrimary}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       IsVisible="False">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="ExitButton_Clicked"></TapGestureRecognizer>
+                    </Label.GestureRecognizers>
+                </Label>
                 
                 <!-- Level Select -->
                 <Label/>

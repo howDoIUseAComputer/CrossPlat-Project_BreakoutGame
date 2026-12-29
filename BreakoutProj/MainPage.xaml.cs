@@ -7,7 +7,7 @@ namespace BreakoutProj
     public partial class MainPage : ContentPage
     {
         private bool _gamePlaying, _isGameOver, _isGameWin, 
-            _levelSelected, _isSoundEnabled, _isPaused, _confirmReset,
+            _levelSelected, _continueClicked, _isSoundEnabled, _isPaused, _confirmReset,
             _loadFailed;
 
         private int _blocksLeft;
@@ -20,7 +20,7 @@ namespace BreakoutProj
         private IDispatcherTimer GameSpent { get; } // For measuring the time in seconds
         private IAudioPlayer? _paddleSound;
         private Paddle Paddle { get; }
-        public Ball? Ball { get; set; }
+        private Ball? Ball { get; set; }
         private List<List<Block>> Blocks { get; }
         private List<Block> BlocksToRemove { get; }
 
@@ -183,14 +183,20 @@ namespace BreakoutProj
             _levelSelected = true;
             MessageLabel.IsVisible = true;
             LevelTimings.IsVisible = false;
+            
+            GameArea.SetBinding(BackgroundColorProperty,
+                static (MainPage mainPage) => mainPage.GameColourSecondary);
+            Paddle.Visual.IsVisible = true;
+            Ball?.BallVisual.IsVisible = true;
+            Ball?.BallShadingVisual.IsVisible = true;
 
             // MakeBlocks(Blocks);
         }
 
         private void GameArea_Tapped(object sender, TappedEventArgs e)
         {
-            // Show the level, then start the game
-            if (!_gamePlaying && _levelSelected && !_isPaused)
+            // Show the level, then start the game, but only after level is selected/continue is clicked
+            if (!_gamePlaying && (_levelSelected || _continueClicked) && !_isPaused)
             {
                 switch (_level)
                 {
@@ -375,17 +381,13 @@ namespace BreakoutProj
                 _blocksLeft = Blocks[0].Count + Blocks[1].Count + Blocks[2].Count + Blocks[3].Count;
             }
 
-            // Check each row if theres a block that needs removing
+            // Check each row if there's a block that needs removing
             foreach (var blockToRemove in BlocksToRemove)
             {
-                if (Blocks[0].Contains(blockToRemove))
-                    Blocks[0].Remove(blockToRemove);
-                if (Blocks[1].Contains(blockToRemove))
-                    Blocks[1].Remove(blockToRemove);
-                if (Blocks[2].Contains(blockToRemove))
-                    Blocks[2].Remove(blockToRemove);
-                if (Blocks[3].Contains(blockToRemove))
-                    Blocks[3].Remove(blockToRemove);
+                Blocks[0].Remove(blockToRemove);
+                Blocks[1].Remove(blockToRemove);
+                Blocks[2].Remove(blockToRemove);
+                Blocks[3].Remove(blockToRemove);
             }
 
             //foreach (var block in BlocksToRemove)
@@ -429,7 +431,14 @@ namespace BreakoutProj
 
         private void StartGame()
         {
-            // Start the timer so the game begins.
+            // Setup a bunch of things
+            
+            _continueClicked = false;
+            _levelSelected = false;
+            
+            ContinueButton.IsVisible = false;
+            MainMenuButton.IsVisible = false;
+
             ScoreLabel.IsVisible = true;
             TimeAndHighScore.IsVisible = true;
             _isGameOver = false;
@@ -476,6 +485,7 @@ namespace BreakoutProj
             {
                 _strikes = 0;
                 GameTitle.Text = "Game Over!";
+                ContinueButton.Text = "Retry";
                 StartLabel.IsVisible = true;
                 switch (_level)
                 {
@@ -490,12 +500,15 @@ namespace BreakoutProj
                         break;
                 }
 
+                ContinueButton.IsVisible = true;
+                MainMenuButton.IsVisible = true;
                 _isGameOver = false;
             }
             // On success
             else if (_isGameWin)
             {
                 _strikes = 0;
+                ContinueButton.Text = "Next Level";
                 StartLabel.IsVisible = true;
                 
                 if (_timeSpent < _bestScore1 && _level == 1)
@@ -521,26 +534,38 @@ namespace BreakoutProj
                     case 0:
                     case 1:
                         MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore1}";
-                        _level++;
+                        // _level++;
                         if(_levelUnlocked is 1 or 0)
-                            _levelUnlocked = _level;
+                            _levelUnlocked++;
                         
                         HighestScore.Text =  $"Level 2 Shortest Time: {_bestScore2}";
                         break;
                     case 2:
                         MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore2}";
-                        _level++;
+                        // _level++;
                         if (_levelUnlocked == 2)
-                            _levelUnlocked = _level;
+                            _levelUnlocked++;
                         
                         HighestScore.Text = $"Level 3 Shortest Time: {_bestScore3}";
                         break;
                     case 3:
                         MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore3}";
-                        _levelUnlocked = _level;
+                        _levelUnlocked++;
                         
                         HighestScore.Text = $"Level 3 Shortest Time: {_bestScore3}";
                         break;
+                }
+
+                if (_level < 3)
+                {
+                    ContinueButton.IsVisible = true;
+                    MainMenuButton.IsVisible = true;
+                    MainMenuButton.HorizontalOptions = LayoutOptions.End;
+                }
+                else
+                {
+                    MainMenuButton.IsVisible = true;
+                    MainMenuButton.HorizontalOptions = LayoutOptions.Center;
                 }
 
                 // Preferences.Default.Set("LevelUnlocked", _levelUnlocked);
@@ -833,6 +858,69 @@ namespace BreakoutProj
             }
         }
 
+        private void ContinueButton_Clicked(object sender, EventArgs e)
+        {
+            // Just in case
+            if (_level < 3 && _isGameWin)
+            {
+                _level++;
+
+                _continueClicked = true;
+            }
+            else if (_isGameOver)
+            {
+                // Continue without changing the level
+                _continueClicked = true;
+            }
+            
+            switch(_level)
+            {
+                case 0:
+                case 1:
+                    GameTitle.Text = "Level 1";
+                    HighestScore.Text = $"Level 1 Shortest Time: {_bestScore1}";
+                    break;
+                    
+                case 2:
+                    GameTitle.Text = "Level 2";
+                    HighestScore.Text = $"Level 2 Shortest Time: {_bestScore2}";
+                    break;
+                    
+                case 3:
+                    GameTitle.Text = "Level 3";
+                    HighestScore.Text = $"Level 3 Shortest Time: {_bestScore3}";
+                    break;
+            }
+            StartGame();
+        }
+
+        private void ExitButton_Clicked(object sender, EventArgs e)
+        {
+            // Basically just undo LevelButton_Clicked, most other stuff is reset when RestartGame is called
+            GameArea.SetBinding(BackgroundColorProperty,
+                static (MainPage mainPage) => mainPage.GameColourPrimary);
+            
+            Paddle.Visual.IsVisible = false;
+            Ball?.BallVisual.IsVisible = false;
+            Ball?.BallShadingVisual.IsVisible = false;
+            
+            LevelSelect1.IsVisible = true;
+            LevelSelect2.IsVisible = true;
+            LevelSelect3.IsVisible = true;
+            Settings.IsVisible = true;
+            _levelSelected = false;
+            MessageLabel.IsVisible = false;
+            LevelTimings.IsVisible = true;
+
+            ScoreLabel.IsVisible = false;
+            TimeAndHighScore.IsVisible = false;
+
+            ContinueButton.IsVisible = false;
+            MainMenuButton.IsVisible = false;
+
+            GameTitle.Text = "BreakOut!";
+        }
+
         private void UnlockLevels()
         {
             // Fix levels not saving properly
@@ -866,7 +954,7 @@ namespace BreakoutProj
 
         private async Task MakeBall()
         {
-            while (_settings.IsFileLoaded is false)
+            while (!_settings.IsFileLoaded)
             {
                 await Task.Delay(100);
             }
@@ -957,8 +1045,7 @@ namespace BreakoutProj
                                 $"Level 3 Shortest Time: {_bestScore3} seconds";
             
             BallColour = _settings.BallColour;
-            if(Ball != null)
-                Ball.BallVisual.Source = BallColour;
+            Ball?.BallVisual.Source = BallColour;
 
             if (_settings.GameColourPrimaryValues != null)
                 GameColourPrimary = Color.FromRgb(_settings.GameColourPrimaryValues[0],
