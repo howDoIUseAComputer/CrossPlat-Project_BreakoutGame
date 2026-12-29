@@ -232,7 +232,7 @@ namespace BreakoutProj
                 {
                     if (block.IsColliding())
                     {
-                        Ball?.BounceNow();
+                        Ball?.BounceNow(block.Y <= Ball.GetYPos());
 
                         switch (block.BlockType)
                         {
@@ -535,7 +535,7 @@ namespace BreakoutProj
                     case 1:
                         MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore1}";
                         // _level++;
-                        if(_levelUnlocked is 1 or 0)
+                        if(_levelUnlocked <= 1)
                             _levelUnlocked++;
                         
                         HighestScore.Text =  $"Level 2 Shortest Time: {_bestScore2}";
@@ -550,7 +550,7 @@ namespace BreakoutProj
                         break;
                     case 3:
                         MessageLabel.Text = $"You Win!\nShortest Time: {_bestScore3}";
-                        _levelUnlocked++;
+                        // _levelUnlocked++;
                         
                         HighestScore.Text = $"Level 3 Shortest Time: {_bestScore3}";
                         break;
@@ -559,20 +559,14 @@ namespace BreakoutProj
                 if (_level < 3)
                 {
                     ContinueButton.IsVisible = true;
-                    MainMenuButton.IsVisible = true;
-                    MainMenuButton.HorizontalOptions = LayoutOptions.End;
                 }
-                else
-                {
-                    MainMenuButton.IsVisible = true;
-                    MainMenuButton.HorizontalOptions = LayoutOptions.Center;
-                }
+
+                MainMenuButton.IsVisible = true;
 
                 // Preferences.Default.Set("LevelUnlocked", _levelUnlocked);
                 if(!_loadFailed)
                     _ = SaveSettings(0);
                 UnlockLevels();
-                _isGameWin = false;
             }
         }
 
@@ -880,7 +874,7 @@ namespace BreakoutProj
                     GameTitle.Text = "Level 1";
                     HighestScore.Text = $"Level 1 Shortest Time: {_bestScore1}";
                     break;
-                    
+
                 case 2:
                     GameTitle.Text = "Level 2";
                     HighestScore.Text = $"Level 2 Shortest Time: {_bestScore2}";
@@ -891,6 +885,8 @@ namespace BreakoutProj
                     HighestScore.Text = $"Level 3 Shortest Time: {_bestScore3}";
                     break;
             }
+            
+            _isGameWin = false;
             StartGame();
         }
 
