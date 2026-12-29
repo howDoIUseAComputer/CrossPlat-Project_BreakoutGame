@@ -110,7 +110,7 @@ namespace BreakoutProj
             // Check device format (Mobile or PC) and set screenspace accordingly
             if (DeviceTypeFinder.FindDeviceFormat() == 0)
             {
-                GameArea.WidthRequest = 790;
+                GameArea.WidthRequest = 792;
                 GameArea.HeightRequest = 450;
                 // MessageLabel.Text = "You are playing on: PC";
 
